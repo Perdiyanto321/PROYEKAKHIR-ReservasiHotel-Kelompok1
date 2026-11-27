@@ -9,3 +9,48 @@
 @source '../**/*.blade.php';
 @source '../js/**/*.js';
 @source '../js/**/*.vue';
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* Efek Tab Aktif Melengkung (Inverted Scoop) */
+.sidebar-scoop-active {
+    position: relative;
+    background-color: #FAF8F5; /* Samakan persis dengan background <main> */
+    color: #181512 !important;
+    font-weight: 600;
+    border-radius: 9999px 0 0 9999px;
+}
+
+.sidebar-scoop-active svg {
+    color: #92400e !important; /* Aksen amber-800 pada ikon aktif */
+}
+
+.sidebar-scoop-active::before,
+.sidebar-scoop-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+/* Lengkungan cekung sudut kanan atas */
+.sidebar-scoop-active::before {
+    top: -20px;
+    background: radial-gradient(circle at 0 0, transparent 20px, #FAF8F5 20.5px);
+}
+
+/* Lengkungan cekung sudut kanan bawah */
+.sidebar-scoop-active::after {
+    bottom: -20px;
+    background: radial-gradient(circle at 0 100%, transparent 20px, #FAF8F5 20.5px);
+}

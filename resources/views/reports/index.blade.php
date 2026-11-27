@@ -64,25 +64,40 @@
 
 <!-- KPI -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <x-stat-card title="Total Pendapatan Terkonfirmasi" value="Rp {{ number_format($kpi['revenue'], 0, ',', '.') }}" subtitle="Checked-In & Checked-Out · {{ $period }}">
+    <x-stat-card tone="amber"
+                 title="Total Pendapatan Terkonfirmasi"
+                 value="Rp {{ number_format($kpi['revenue'], 0, ',', '.') }}"
+                 trend="{{ $kpi['revenue'] > 0 ? 'Valid' : 'Rp 0' }}"
+                 trend-direction="{{ $kpi['revenue'] > 0 ? 'up' : 'neutral' }}"
+                 subtitle="{{ $period }}">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Total Malam Terjual" value="{{ number_format($kpi['nights'], 0, ',', '.') }} Malam" subtitle="Akumulasi malam kamar terjual">
+    <x-stat-card tone="sky"
+                 title="Total Malam Terjual"
+                 value="{{ number_format($kpi['nights'], 0, ',', '.') }} Malam"
+                 trend="{{ $kpi['nights'] > 0 ? 'Terjual' : 'Kosong' }}"
+                 trend-direction="{{ $kpi['nights'] > 0 ? 'up' : 'neutral' }}"
+                 subtitle="Akumulasi Kamar Terjual">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Jumlah Transaksi" value="{{ number_format($kpi['transactions'], 0, ',', '.') }} Reservasi" subtitle="Reservasi Checked-In & Checked-Out">
+    <x-stat-card tone="emerald"
+                 title="Jumlah Transaksi"
+                 value="{{ number_format($kpi['transactions'], 0, ',', '.') }} Reservasi"
+                 trend="{{ $kpi['transactions'] > 0 ? 'Selesai' : '0 Data' }}"
+                 trend-direction="{{ $kpi['transactions'] > 0 ? 'up' : 'neutral' }}"
+                 subtitle="Checked-In & Checked-Out">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/>
             </svg>
         </x-slot:icon>

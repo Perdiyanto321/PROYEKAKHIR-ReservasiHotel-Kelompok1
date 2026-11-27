@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,11 +20,42 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        html { scrollbar-gutter: stable; }
+        html { scrollbar-gutter: stable; scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF9F6; color: #1C1917; }
         .font-editorial { font-family: 'Instrument Serif', Georgia, serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Efek Tab Aktif Melengkung (Inverted Scoop) */
+        .sidebar-scoop-active {
+            position: relative;
+            z-index: 10;
+            background-color: #FAF9F6;
+            color: #181512 !important;
+            font-weight: 600;
+            border-radius: 9999px 0 0 9999px;
+        }
+        .sidebar-scoop-active svg {
+            color: #92400e !important;
+            opacity: 1 !important;
+        }
+        .sidebar-scoop-active::before,
+        .sidebar-scoop-active::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+        .sidebar-scoop-active::before {
+            top: -18px;
+            background: radial-gradient(circle at 0 0, transparent 18px, #FAF9F6 18.5px);
+        }
+        .sidebar-scoop-active::after {
+            bottom: -18px;
+            background: radial-gradient(circle at 0 100%, transparent 18px, #FAF9F6 18.5px);
+        }
 
         @media (min-width: 768px) {
             html[data-sidebar="open"] aside[data-app-sidebar] {
@@ -70,10 +101,10 @@
                ready ? 'transition-[width,min-width,transform] duration-200 ease-out' : '',
                sidebarOpen ? 'translate-x-0 w-64 md:w-64 md:min-w-64' : '-translate-x-full w-64 md:translate-x-0 md:w-0 md:min-w-0 md:overflow-hidden md:border-r-0'
            ]"
-           class="fixed inset-y-0 left-0 z-40 w-64 bg-[#181512] text-stone-300 flex flex-col justify-between md:sticky md:top-0 md:h-screen shrink-0 border-r border-stone-800/80">
+           class="fixed inset-y-0 left-0 z-40 w-64 bg-[#181512] text-stone-300 flex flex-col justify-between md:sticky md:top-0 md:h-screen shrink-0">
 
-        <!-- Header Brand + Tombol Close Sidebar -->
-        <div class="px-5 py-4 border-b border-stone-800/80 flex items-center justify-between shrink-0">
+        <!-- Header Brand -->
+        <div class="px-5 py-4 border-b border-stone-800/80 flex items-center shrink-0">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-amber-800/20 border border-amber-700/40 flex items-center justify-center text-amber-400 font-editorial text-lg shrink-0">
                     S
@@ -83,19 +114,14 @@
                     <span class="block text-[9px] uppercase tracking-[0.22em] text-stone-400 mt-1">Hospitality Suite</span>
                 </div>
             </a>
-            <button @click="setSidebar(false)" title="Tutup Sidebar" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 transition shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
-                </svg>
-            </button>
         </div>
 
         <!-- Menu Navigasi -->
-        <nav @click="if (window.innerWidth < 768) setSidebar(false)" class="flex-1 overflow-y-auto no-scrollbar px-3 py-4 space-y-1 text-sm">
+        <nav @click="if (window.innerWidth < 768) setSidebar(false)" class="flex-1 overflow-y-auto no-scrollbar pl-3 pr-0 pt-4 pb-6 space-y-1 text-sm">
             <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-500">Menu Utama</p>
 
             <a href="{{ route('dashboard') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('dashboard') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+               class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('dashboard') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                 <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                     <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
                 </svg>
@@ -103,7 +129,7 @@
             </a>
 
             <a href="{{ route('reservations.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('reservations.*') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+               class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('reservations.*') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                 <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
@@ -115,14 +141,14 @@
                     Operasional Hotel
                 </div>
                 <a href="{{ route('rooms.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('rooms.*') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('rooms.*') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                     <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 16h20"/>
                     </svg>
                     <span>Unit & Status Kamar</span>
                 </a>
                 <a href="{{ route('reports.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('reports.*') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('reports.*') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                     <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
                     </svg>
@@ -135,14 +161,14 @@
                     Master Data
                 </div>
                 <a href="{{ route('room-types.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('room-types.*') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('room-types.*') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                     <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
                     </svg>
                     <span>Tipe Kamar & Tarif</span>
                 </a>
                 <a href="{{ route('facilities.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('facilities.*') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('facilities.*') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                     <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <polyline points="20 6 9 17 4 12"/>
                     </svg>
@@ -152,7 +178,7 @@
 
             @can('kelola-pengguna')
                 <a href="{{ route('users.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition whitespace-nowrap {{ request()->routeIs('users.*') ? 'bg-amber-800 text-white font-medium' : 'text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition whitespace-nowrap {{ request()->routeIs('users.*') ? 'sidebar-scoop-active' : 'mr-3 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white' }}">
                     <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
@@ -164,7 +190,7 @@
                 Portal Tamu
             </div>
             <a href="{{ route('explore') }}"
-               class="flex items-center justify-between px-3 py-2 rounded-lg text-stone-300 hover:bg-stone-800/70 hover:text-white transition whitespace-nowrap">
+               class="mr-3 flex items-center justify-between px-3.5 py-2.5 rounded-xl text-stone-300 hover:bg-stone-800/70 hover:text-white transition whitespace-nowrap">
                 <span class="flex items-center gap-3">
                     <svg class="w-[17px] h-[17px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>

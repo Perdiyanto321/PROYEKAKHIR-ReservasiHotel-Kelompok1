@@ -4,40 +4,61 @@
 
 @section('content')
 @php
-    $occupancyPct = $statusCounts['all'] > 0
-        ? round(($statusCounts['terisi'] / $statusCounts['all']) * 100)
-        : 0;
+    $totalAll = $statusCounts['all'];
+    $availablePct = $totalAll > 0 ? round(($statusCounts['tersedia'] / $totalAll) * 100) : 0;
+    $occupancyPct = $totalAll > 0 ? round(($statusCounts['terisi'] / $totalAll) * 100) : 0;
+    $maintenancePct = $totalAll > 0 ? round(($statusCounts['maintenance'] / $totalAll) * 100) : 0;
 @endphp
 
 <!-- 1. KPI Strip Unit Kamar -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <x-stat-card title="Total Unit Kamar" value="{{ $statusCounts['all'] }} Unit" subtitle="Tersebar di {{ $floors->count() }} lantai">
+    <x-stat-card tone="amber"
+                 title="Total Unit Kamar"
+                 value="{{ $statusCounts['all'] }} Unit"
+                 trend="{{ $floors->count() }} Lantai"
+                 trend-direction="neutral"
+                 subtitle="Total Inventaris">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 16h20"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Siap Huni (Tersedia)" value="{{ $statusCounts['tersedia'] }} Unit" subtitle="Bersih & siap untuk check-in">
+    <x-stat-card tone="emerald"
+                 title="Siap Huni (Tersedia)"
+                 value="{{ $statusCounts['tersedia'] }} Unit"
+                 trend="{{ $availablePct }}%"
+                 trend-direction="{{ $statusCounts['tersedia'] > 0 ? 'up' : 'down' }}"
+                 subtitle="Siap Check-In">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Sedang Terisi" value="{{ $statusCounts['terisi'] }} Unit" subtitle="Okupansi fisik saat ini {{ $occupancyPct }}%">
+    <x-stat-card tone="sky"
+                 title="Sedang Terisi"
+                 value="{{ $statusCounts['terisi'] }} Unit"
+                 trend="{{ $occupancyPct }}%"
+                 trend-direction="{{ $occupancyPct >= 50 ? 'up' : 'neutral' }}"
+                 subtitle="Okupansi Fisik">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Dalam Maintenance" value="{{ $statusCounts['maintenance'] }} Unit" subtitle="Perbaikan atau pembersihan">
+    <x-stat-card tone="rose"
+                 title="Dalam Maintenance"
+                 value="{{ $statusCounts['maintenance'] }} Unit"
+                 trend="{{ $statusCounts['maintenance'] > 0 ? $maintenancePct . '%' : '0 Unit' }}"
+                 trend-direction="{{ $statusCounts['maintenance'] > 0 ? 'down' : 'neutral' }}"
+                 subtitle="Perbaikan / Bersih">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
             </svg>
         </x-slot:icon>

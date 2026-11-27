@@ -258,7 +258,7 @@ const resetFilters = () => {
         </section>
 
         <!-- 3. INTERACTIVE STAY PLANNER & FILTER BAR -->
-        <section id="koleksi-suites" class="svara-container svara-filter-wrapper">
+        <section id="koleksi-suites" class="svara-container svara-filter-wrapper scroll-mt-20">
             <div class="svara-filter-card">
                 <div class="svara-filter-grid">
                     <div>
@@ -481,7 +481,7 @@ const resetFilters = () => {
             </div>
 
             <!-- 5. STANDAR LAYANAN & INFORMASI MENGINAP -->
-            <section id="standar-layanan" class="svara-standards-grid">
+            <section id="standar-layanan" class="svara-standards-grid scroll-mt-24">
                 <div class="bg-white border border-stone-200 rounded-2xl p-6">
                     <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-center mb-4">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -508,7 +508,7 @@ const resetFilters = () => {
                     </p>
                 </div>
 
-                <div id="informasi-hotel" class="bg-white border border-stone-200 rounded-2xl p-6">
+                <div id="informasi-hotel" class="bg-white border border-stone-200 rounded-2xl p-6 scroll-mt-24">
                     <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-center mb-4">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />

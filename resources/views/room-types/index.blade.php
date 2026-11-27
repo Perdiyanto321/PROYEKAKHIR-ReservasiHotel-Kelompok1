@@ -11,25 +11,40 @@
 
 <!-- KPI Ringkas -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <x-stat-card title="Kategori Tipe Kamar" value="{{ $totalTypes }} Tipe" subtitle="Varian akomodasi terdaftar">
+    <x-stat-card tone="amber"
+                 title="Kategori Tipe Kamar"
+                 value="{{ $totalTypes }} Tipe"
+                 trend="{{ $totalTypes > 0 ? 'Aktif' : 'Kosong' }}"
+                 trend-direction="{{ $totalTypes > 0 ? 'up' : 'neutral' }}"
+                 subtitle="Varian Akomodasi">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Rata-Rata Tarif / Malam" value="Rp {{ number_format($avgPrice, 0, ',', '.') }}" subtitle="Tarif dasar sebelum promo">
+    <x-stat-card tone="emerald"
+                 title="Rata-Rata Tarif / Malam"
+                 value="Rp {{ number_format($avgPrice, 0, ',', '.') }}"
+                 trend="{{ $avgPrice > 0 ? 'Tarif Dasar' : 'Rp 0' }}"
+                 trend-direction="neutral"
+                 subtitle="Sebelum Promo">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Total Inventaris Unit" value="{{ $totalUnits }} Kamar" subtitle="Tersebar di seluruh tipe kamar">
+    <x-stat-card tone="sky"
+                 title="Total Inventaris Unit"
+                 value="{{ $totalUnits }} Kamar"
+                 trend="{{ $totalUnits > 0 ? 'Tersedia' : '0 Unit' }}"
+                 trend-direction="{{ $totalUnits > 0 ? 'up' : 'neutral' }}"
+                 subtitle="Seluruh Tipe Kamar">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 16h20"/>
             </svg>
         </x-slot:icon>

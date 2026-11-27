@@ -5,26 +5,44 @@
 @section('content')
 <!-- 1. Ringkasan Aktivitas Harian -->
 @if($isGuest)
+    @php
+        $guestActiveSchedules = $statusCounts['pending'] + $statusCounts['confirmed'] + $statusCounts['checked_in'];
+    @endphp
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <x-stat-card title="Total Pemesanan" value="{{ $statusCounts['all'] }} Reservasi" subtitle="Seluruh riwayat transaksi Anda">
+        <x-stat-card tone="amber"
+                     title="Total Pemesanan"
+                     value="{{ $statusCounts['all'] }} Reservasi"
+                     trend="Riwayat"
+                     trend-direction="neutral"
+                     subtitle="Seluruh Transaksi">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Jadwal Aktif" value="{{ $statusCounts['pending'] + $statusCounts['confirmed'] + $statusCounts['checked_in'] }} Jadwal" subtitle="Menunggu kedatangan atau in-house">
+        <x-stat-card tone="sky"
+                     title="Jadwal Aktif"
+                     value="{{ $guestActiveSchedules }} Jadwal"
+                     trend="{{ $guestActiveSchedules > 0 ? 'Aktif' : 'Kosong' }}"
+                     trend-direction="{{ $guestActiveSchedules > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Menunggu / In-House">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Kunjungan Selesai" value="{{ $statusCounts['checked_out'] }} Kunjungan" subtitle="Terima kasih telah menginap di Svara">
+        <x-stat-card tone="emerald"
+                     title="Kunjungan Selesai"
+                     value="{{ $statusCounts['checked_out'] }} Kunjungan"
+                     trend="{{ $statusCounts['checked_out'] }}x"
+                     trend-direction="up"
+                     subtitle="Menginap di Svara">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
             </x-slot:icon>
@@ -32,51 +50,103 @@
     </div>
 @else
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <!-- Kartu Filter: Perlu Konfirmasi -->
         <a href="{{ route('reservations.index', ['status' => 'pending']) }}" class="block group">
-            <div class="h-full bg-amber-50/25 border {{ request('status') === 'pending' ? 'border-amber-500 ring-1 ring-amber-400/40' : 'border-amber-300/80 group-hover:border-amber-400' }} shadow-[0_2px_10px_-3px_rgba(146,64,14,0.08)] rounded-xl p-5 flex flex-col justify-between transition">
+            <div class="h-full bg-white border {{ request('status') === 'pending' ? 'border-amber-500 ring-1 ring-amber-400/40' : 'border-stone-200 group-hover:border-amber-400' }} rounded-2xl p-5 flex flex-col justify-between transition-colors">
                 <div class="flex items-start justify-between gap-3">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Perlu Konfirmasi</p>
-                    <div class="w-8 h-8 rounded-lg bg-amber-100/90 text-amber-800 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <div class="min-w-0">
+                        <p class="text-[13px] font-medium text-stone-600 truncate">Perlu Konfirmasi</p>
+                        <p class="mt-2.5 text-xl sm:text-2xl font-bold tracking-tight text-stone-900 tabular-nums leading-tight whitespace-nowrap">
+                            {{ $pulse['pending'] }} Booking
+                        </p>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                         </svg>
                     </div>
                 </div>
-                <div class="mt-3">
-                    <p class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">{{ $pulse['pending'] }} Booking</p>
-                    <p class="mt-1 text-xs text-stone-500">Klik untuk saring status pending</p>
+
+                <div class="mt-4 flex items-center gap-1.5 text-xs min-w-0">
+                    <span class="inline-flex items-center gap-1 font-semibold {{ $pulse['pending'] > 0 ? 'text-amber-600' : 'text-stone-500' }} tabular-nums shrink-0">
+                        @if($pulse['pending'] > 0)
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                                <polyline points="17 6 23 6 23 12" />
+                            </svg>
+                            <span>Menunggu</span>
+                        @else
+                            <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
+                            <span>Aman</span>
+                        @endif
+                    </span>
+                    <span class="text-[11px] font-medium uppercase tracking-wider text-stone-400 truncate">
+                        Klik Untuk Saring
+                    </span>
                 </div>
             </div>
         </a>
 
-        <x-stat-card title="Check-In Hari Ini" value="{{ $pulse['today_check_in'] }} Tamu" subtitle="Jadwal kedatangan {{ now()->format('d M') }}">
+        <!-- Kartu Statistik: Check-In Hari Ini -->
+        <x-stat-card tone="sky"
+                     title="Check-In Hari Ini"
+                     value="{{ $pulse['today_check_in'] }} Tamu"
+                     trend="{{ $pulse['today_check_in'] > 0 ? 'Aktif' : '0 Jadwal' }}"
+                     trend-direction="{{ $pulse['today_check_in'] > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Jadwal {{ now()->format('d M') }}">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
+        <!-- Kartu Filter: Tamu In-House -->
         <a href="{{ route('reservations.index', ['status' => 'checked_in']) }}" class="block group">
-            <div class="h-full bg-amber-50/25 border {{ request('status') === 'checked_in' ? 'border-amber-500 ring-1 ring-amber-400/40' : 'border-amber-300/80 group-hover:border-amber-400' }} shadow-[0_2px_10px_-3px_rgba(146,64,14,0.08)] rounded-xl p-5 flex flex-col justify-between transition">
+            <div class="h-full bg-white border {{ request('status') === 'checked_in' ? 'border-emerald-500 ring-1 ring-emerald-400/40' : 'border-stone-200 group-hover:border-emerald-400' }} rounded-2xl p-5 flex flex-col justify-between transition-colors">
                 <div class="flex items-start justify-between gap-3">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Tamu In-House</p>
-                    <div class="w-8 h-8 rounded-lg bg-amber-100/90 text-amber-800 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <div class="min-w-0">
+                        <p class="text-[13px] font-medium text-stone-600 truncate">Tamu In-House</p>
+                        <p class="mt-2.5 text-xl sm:text-2xl font-bold tracking-tight text-stone-900 tabular-nums leading-tight whitespace-nowrap">
+                            {{ $pulse['in_house'] }} Kamar
+                        </p>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
                         </svg>
                     </div>
                 </div>
-                <div class="mt-3">
-                    <p class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">{{ $pulse['in_house'] }} Kamar</p>
-                    <p class="mt-1 text-xs text-stone-500">Sedang menginap saat ini</p>
+
+                <div class="mt-4 flex items-center gap-1.5 text-xs min-w-0">
+                    <span class="inline-flex items-center gap-1 font-semibold {{ $pulse['in_house'] > 0 ? 'text-emerald-600' : 'text-stone-500' }} tabular-nums shrink-0">
+                        @if($pulse['in_house'] > 0)
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                                <polyline points="17 6 23 6 23 12" />
+                            </svg>
+                            <span>Aktif</span>
+                        @else
+                            <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
+                            <span>Kosong</span>
+                        @endif
+                    </span>
+                    <span class="text-[11px] font-medium uppercase tracking-wider text-stone-400 truncate">
+                        Sedang Menginap
+                    </span>
                 </div>
             </div>
         </a>
 
-        <x-stat-card title="Check-Out Hari Ini" value="{{ $pulse['today_check_out'] }} Tamu" subtitle="Jadwal kepulangan {{ now()->format('d M') }}">
+        <!-- Kartu Statistik: Check-Out Hari Ini -->
+        <x-stat-card tone="rose"
+                     title="Check-Out Hari Ini"
+                     value="{{ $pulse['today_check_out'] }} Tamu"
+                     trend="{{ $pulse['today_check_out'] > 0 ? 'Jadwal' : '0 Jadwal' }}"
+                     trend-direction="{{ $pulse['today_check_out'] > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Kepulangan {{ now()->format('d M') }}">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
                 </svg>
             </x-slot:icon>

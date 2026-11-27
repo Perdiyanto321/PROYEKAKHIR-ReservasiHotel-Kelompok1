@@ -19,6 +19,7 @@
     $tamuCount = $tamuUsers ?? ($counts['tamu'] ?? $allUsersSnapshot->filter(fn ($u) => $extractRole($u) === 'tamu')->count());
     $noRoleCount = $noRoleUsers ?? ($counts['none'] ?? $allUsersSnapshot->filter(fn ($u) => $extractRole($u) === '')->count());
     $staffCount = $adminCount + $resepsionisCount;
+    $tamuPct = $totalCount > 0 ? round(($tamuCount / $totalCount) * 100) : 0;
 
     $activeRole = request('role');
     $searchQuery = request('search', request('q'));
@@ -73,45 +74,45 @@
     @endif
 
     <!-- Kartu Ringkasan KPI -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="bg-white border border-stone-200 rounded-2xl p-5 flex items-start justify-between">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">Total Akun</p>
-                <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular-nums">{{ $totalCount }} Pengguna</p>
-                <p class="text-xs text-stone-500 mt-1">Seluruh akun terdaftar</p>
-            </div>
-            <span class="w-10 h-10 rounded-xl bg-stone-100 border border-stone-200/80 text-stone-700 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <x-stat-card tone="sky"
+                     title="Total Akun"
+                     value="{{ $totalCount }} Pengguna"
+                     trend="{{ $totalCount > 0 ? 'Aktif' : 'Kosong' }}"
+                     trend-direction="{{ $totalCount > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Seluruh Akun Terdaftar">
+            <x-slot:icon>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-            </span>
-        </div>
+            </x-slot:icon>
+        </x-stat-card>
 
-        <div class="bg-white border border-stone-200 rounded-2xl p-5 flex items-start justify-between">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">Tim Operasional</p>
-                <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular-nums">{{ $staffCount }} Staf</p>
-                <p class="text-xs text-stone-500 mt-1 tabular-nums">{{ $adminCount }} admin &middot; {{ $resepsionisCount }} resepsionis</p>
-            </div>
-            <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <x-stat-card tone="amber"
+                     title="Tim Operasional"
+                     value="{{ $staffCount }} Staf"
+                     trend="{{ $adminCount }} Admin"
+                     trend-direction="neutral"
+                     subtitle="{{ $resepsionisCount }} Resepsionis">
+            <x-slot:icon>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
-            </span>
-        </div>
+            </x-slot:icon>
+        </x-stat-card>
 
-        <div class="bg-white border border-stone-200 rounded-2xl p-5 flex items-start justify-between">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">Akun Tamu</p>
-                <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular-nums">{{ $tamuCount }} Tamu</p>
-                <p class="text-xs text-stone-500 mt-1">Pengguna portal reservasi</p>
-            </div>
-            <span class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <x-stat-card tone="emerald"
+                     title="Akun Tamu"
+                     value="{{ $tamuCount }} Tamu"
+                     trend="{{ $tamuPct }}%"
+                     trend-direction="{{ $tamuCount > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Portal Reservasi">
+            <x-slot:icon>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-            </span>
-        </div>
+            </x-slot:icon>
+        </x-stat-card>
     </div>
 
     <!-- Peringatan Akun Tanpa Role -->

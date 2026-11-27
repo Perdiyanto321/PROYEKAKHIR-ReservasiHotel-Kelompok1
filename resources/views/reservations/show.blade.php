@@ -10,216 +10,196 @@ $roomType = $room->roomType;
 // Resolusi gambar kamar (dari DB jika tersedia, atau fallback kurasi sesuai tipe kamar)
 $rawImage = $roomType->image_url ?? $roomType->image ?? null;
 if ($rawImage) {
-$roomImage = \Illuminate\Support\Str::startsWith($rawImage, ['http://', 'https://'])
-? $rawImage
-: asset('storage/' . ltrim($rawImage, '/'));
+    $roomImage = \Illuminate\Support\Str::startsWith($rawImage, ['http://', 'https://'])
+        ? $rawImage
+        : asset('storage/' . ltrim($rawImage, '/'));
 } else {
-$typeName = strtolower($roomType->name);
-$roomImage = match (true) {
-str_contains($typeName, 'suite') || str_contains($typeName, 'executive')
-=> 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
-str_contains($typeName, 'superior')
-=> 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80',
-default
-=> 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80',
-};
+    $typeName = strtolower($roomType->name);
+    $roomImage = match (true) {
+        str_contains($typeName, 'suite') || str_contains($typeName, 'executive')
+            => 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
+        str_contains($typeName, 'superior')
+            => 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80',
+        default
+            => 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80',
+    };
 }
 
 // Tahapan progres reservasi
 $steps = [
-'pending' => ['step' => 1, 'label' => 'Menunggu Konfirmasi'],
-'confirmed' => ['step' => 2, 'label' => 'Terkonfirmasi'],
-'checked_in' => ['step' => 3, 'label' => 'Checked-In'],
-'checked_out' => ['step' => 4, 'label' => 'Checked-Out'],
+    'pending' => ['step' => 1, 'label' => 'Menunggu Konfirmasi'],
+    'confirmed' => ['step' => 2, 'label' => 'Terkonfirmasi'],
+    'checked_in' => ['step' => 3, 'label' => 'Checked-In'],
+    'checked_out' => ['step' => 4, 'label' => 'Checked-Out'],
 ];
 $currentStep = $steps[$reservation->status]['step'] ?? 0;
 @endphp
 
-<!-- Navigasi Kembali -->
-<div class="mb-5 flex items-center justify-between gap-4">
-    <a href="{{ route('reservations.index') }}"
-        class="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 hover:text-stone-900 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        <span>Kembali ke Daftar Reservasi</span>
-    </a>
+<div x-data="{ modalOpen: false, modalAction: null }" @keydown.escape.window="modalOpen = false">
+    <!-- Navigasi Kembali -->
+    <div class="mb-5 flex items-center justify-between gap-4">
+        <a href="{{ route('reservations.index') }}"
+            class="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 hover:text-stone-900 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Kembali ke Daftar Reservasi</span>
+        </a>
 
-    <span class="text-xs text-stone-400 tabular-nums">
-        Dibuat {{ $reservation->created_at->format('d M Y, H:i') }}
-    </span>
-</div>
+        <span class="text-xs text-stone-400 tabular-nums">
+            Dibuat {{ $reservation->created_at->format('d M Y, H:i') }}
+        </span>
+    </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- KOLOM KIRI: Kartu Folio & Rincian Reservasi (7 Kolom) -->
-    <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl overflow-hidden">
-        <!-- Header Kode Pemesanan & Status -->
-        <div class="p-6 sm:p-7 border-b border-stone-200 flex flex-wrap items-start justify-between gap-4 bg-stone-50/40">
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Kode Pemesanan</p>
-                <div class="mt-1.5 flex items-center gap-3">
-                    <h2 class="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
-                        {{ $reservation->booking_code }}
-                    </h2>
-                </div>
-                <p class="mt-1.5 text-xs text-stone-500">
-                    Dipesan oleh <span class="font-semibold text-stone-800">{{ $reservation->user->name }}</span>
-                    &bull; {{ $reservation->user->email }}
-                </p>
-            </div>
-
-            <x-status-badge :status="$reservation->status" class="px-3 py-1.5 text-xs" />
-        </div>
-
-        <!-- Stepper Status Perjalanan Menginap -->
-        <div class="px-6 sm:px-7 py-4 border-b border-stone-200 bg-white">
-            @if($reservation->status === 'cancelled')
-            <div class="flex items-center gap-2.5 text-xs text-rose-800 bg-rose-50/70 border border-rose-200/80 rounded-xl px-4 py-3">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="15" y1="9" x2="9" y2="15" />
-                    <line x1="9" y1="9" x2="15" y2="15" />
-                </svg>
-                <span>Reservasi ini telah <strong>dibatalkan</strong> dan unit kamar telah dikembalikan ke status tersedia.</span>
-            </div>
-            @else
-            <div class="grid grid-cols-4 gap-2">
-                @foreach($steps as $key => $info)
-                @php
-                $isDone = $currentStep >= $info['step'];
-                $isCurrent = $currentStep === $info['step'];
-                @endphp
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- KOLOM KIRI: Kartu Folio & Rincian Reservasi (7 Kolom) -->
+        <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl overflow-hidden">
+            <!-- Header Kode Pemesanan & Status -->
+            <div class="p-6 sm:p-7 border-b border-stone-200 flex flex-wrap items-start justify-between gap-4 bg-stone-50/40">
                 <div>
-                    <div class="h-1.5 rounded-full transition-colors {{ $isDone ? 'bg-amber-800' : 'bg-stone-200' }}"></div>
-                    <p class="mt-2 text-[11px] leading-tight {{ $isCurrent ? 'font-semibold text-stone-900' : ($isDone ? 'font-medium text-stone-600' : 'text-stone-400') }}">
-                        {{ $info['label'] }}
-                    </p>
-                </div>
-                @endforeach
-            </div>
-            @endif
-        </div>
-
-        <!-- Jadwal Check-In & Check-Out -->
-        <div class="p-6 sm:p-7 space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-4 rounded-xl bg-stone-50/80 border border-stone-200/80">
-                    <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-                        <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="18" rx="2" />
-                            <path d="M16 2v4M8 2v4M3 10h18" />
-                        </svg>
-                        <span>Jadwal Check-In</span>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Kode Pemesanan</p>
+                    <div class="mt-1.5 flex items-center gap-3">
+                        <h2 class="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
+                            {{ $reservation->booking_code }}
+                        </h2>
                     </div>
-                    <p class="mt-2 text-base font-bold text-stone-900 tabular-nums">
-                        {{ $reservation->check_in_date->translatedFormat('d F Y') }}
+                    <p class="mt-1.5 text-xs text-stone-500">
+                        Dipesan oleh <span class="font-semibold text-stone-800">{{ $reservation->user->name }}</span>
+                        &bull; {{ $reservation->user->email }}
                     </p>
-                    <p class="mt-0.5 text-xs text-stone-500">Mulai pukul 14:00 WIB</p>
                 </div>
 
-                <div class="p-4 rounded-xl bg-stone-50/80 border border-stone-200/80">
-                    <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-                        <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="18" rx="2" />
-                            <path d="M16 2v4M8 2v4M3 10h18" />
-                        </svg>
-                        <span>Jadwal Check-Out</span>
-                    </div>
-                    <p class="mt-2 text-base font-bold text-stone-900 tabular-nums">
-                        {{ $reservation->check_out_date->translatedFormat('d F Y') }}
-                    </p>
-                    <p class="mt-0.5 text-xs text-stone-500">Maksimal pukul 12:00 WIB</p>
-                </div>
+                <x-status-badge :status="$reservation->status" class="px-3 py-1.5 text-xs" />
             </div>
 
-            <!-- Permintaan Khusus -->
-            <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">Permintaan Khusus Tamu</p>
-                @if($reservation->special_requests)
-                <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80 text-sm text-stone-800 flex items-start gap-3">
-                    <svg class="w-4 h-4 text-amber-800 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-6 8l4-4h6a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h2v4z" />
+            <!-- Stepper Status Perjalanan Menginap -->
+            <div class="px-6 sm:px-7 py-4 border-b border-stone-200 bg-white">
+                @if($reservation->status === 'cancelled')
+                <div class="flex items-center gap-2.5 text-xs text-rose-800 bg-rose-50/70 border border-rose-200/80 rounded-xl px-4 py-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="15" y1="9" x2="9" y2="15" />
+                        <line x1="9" y1="9" x2="15" y2="15" />
                     </svg>
-                    <p class="leading-relaxed">{{ $reservation->special_requests }}</p>
+                    <span>Reservasi ini telah <strong>dibatalkan</strong> dan unit kamar telah dikembalikan ke status tersedia.</span>
                 </div>
                 @else
-                <p class="text-sm text-stone-400 italic">Tidak ada catatan permintaan khusus untuk reservasi ini.</p>
+                <div class="grid grid-cols-4 gap-2">
+                    @foreach($steps as $key => $info)
+                    @php
+                    $isDone = $currentStep >= $info['step'];
+                    $isCurrent = $currentStep === $info['step'];
+                    @endphp
+                    <div>
+                        <div class="h-1.5 rounded-full transition-colors {{ $isDone ? 'bg-amber-800' : 'bg-stone-200' }}"></div>
+                        <p class="mt-2 text-[11px] leading-tight {{ $isCurrent ? 'font-semibold text-stone-900' : ($isDone ? 'font-medium text-stone-600' : 'text-stone-400') }}">
+                            {{ $info['label'] }}
+                        </p>
+                    </div>
+                    @endforeach
+                </div>
                 @endif
             </div>
 
-            <!-- Rincian Folio Pembayaran -->
-            <div class="pt-5 border-t border-stone-200">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-3">Rincian Biaya Menginap</p>
-                <div class="space-y-2.5 text-sm">
-                    <div class="flex items-center justify-between text-stone-600 tabular-nums">
-                        <span>Rp {{ number_format($roomType->base_price, 0, ',', '.') }} &times; {{ $reservation->total_nights }} malam ({{ $roomType->name }})</span>
-                        <span class="font-medium text-stone-900">Rp {{ number_format($reservation->total_price, 0, ',', '.') }}</span>
+            <!-- Jadwal Check-In & Check-Out -->
+            <div class="p-6 sm:p-7 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-stone-50/80 border border-stone-200/80">
+                        <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                            <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
+                            <span>Jadwal Check-In</span>
+                        </div>
+                        <p class="mt-2 text-base font-bold text-stone-900 tabular-nums">
+                            {{ $reservation->check_in_date->translatedFormat('d F Y') }}
+                        </p>
+                        <p class="mt-0.5 text-xs text-stone-500">Mulai pukul 14:00 WIB</p>
                     </div>
-                    <div class="flex items-center justify-between text-stone-500 text-xs">
-                        <span>Pajak & Biaya Layanan Hotel</span>
-                        <span>Sudah Termasuk</span>
+
+                    <div class="p-4 rounded-xl bg-stone-50/80 border border-stone-200/80">
+                        <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                            <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
+                            <span>Jadwal Check-Out</span>
+                        </div>
+                        <p class="mt-2 text-base font-bold text-stone-900 tabular-nums">
+                            {{ $reservation->check_out_date->translatedFormat('d F Y') }}
+                        </p>
+                        <p class="mt-0.5 text-xs text-stone-500">Maksimal pukul 12:00 WIB</p>
                     </div>
-                    <div class="pt-3 border-t border-dashed border-stone-200 flex items-baseline justify-between">
-                        <span class="text-sm font-semibold text-stone-900">Total Pembayaran</span>
-                        <span class="text-2xl font-bold text-amber-900 tabular-nums">
-                            Rp {{ number_format($reservation->total_price, 0, ',', '.') }}
-                        </span>
+                </div>
+
+                <!-- Permintaan Khusus -->
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">Permintaan Khusus Tamu</p>
+                    @if($reservation->special_requests)
+                    <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80 text-sm text-stone-800 flex items-start gap-3">
+                        <svg class="w-4 h-4 text-amber-800 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-6 8l4-4h6a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h2v4z" />
+                        </svg>
+                        <p class="leading-relaxed">{{ $reservation->special_requests }}</p>
+                    </div>
+                    @else
+                    <p class="text-sm text-stone-400 italic">Tidak ada catatan permintaan khusus untuk reservasi ini.</p>
+                    @endif
+                </div>
+
+                <!-- Rincian Folio Pembayaran -->
+                <div class="pt-5 border-t border-stone-200">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-3">Rincian Biaya Menginap</p>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex items-center justify-between text-stone-600 tabular-nums">
+                            <span>Rp {{ number_format($roomType->base_price, 0, ',', '.') }} &times; {{ $reservation->total_nights }} malam ({{ $roomType->name }})</span>
+                            <span class="font-medium text-stone-900">Rp {{ number_format($reservation->total_price, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-stone-500 text-xs">
+                            <span>Pajak & Biaya Layanan Hotel</span>
+                            <span>Sudah Termasuk</span>
+                        </div>
+                        <div class="pt-3 border-t border-dashed border-stone-200 flex items-baseline justify-between">
+                            <span class="text-sm font-semibold text-stone-900">Total Pembayaran</span>
+                            <span class="text-2xl font-bold text-amber-900 tabular-nums">
+                                Rp {{ number_format($reservation->total_price, 0, ',', '.') }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Footer Aksi Operasional -->
-        <div class="px-6 sm:px-7 py-4 bg-stone-50/70 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
-            <!-- Aksi Destruktif (Hapus / Batalkan) -->
-            <div class="flex items-center gap-2.5">
-                @can('delete', $reservation)
-                <form action="{{ route('reservations.destroy', $reservation) }}" method="POST"
-                    onsubmit="return confirm('Hapus permanen data reservasi {{ $reservation->booking_code }}?')">
-                    @csrf @method('DELETE')
-                    <button type="submit"
-                        class="px-4 py-2 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">
-                        Hapus Permanen
-                    </button>
-                </form>
-                @endcan
+            <!-- Footer Aksi Operasional -->
+            <div class="px-6 sm:px-7 py-4 bg-stone-50/70 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                <!-- Aksi Destruktif (Hapus / Batalkan Tamu) -->
+                <div class="flex items-center gap-2.5">
+                    @can('delete', $reservation)
+                    <form x-ref="deleteForm" action="{{ route('reservations.destroy', $reservation) }}" method="POST">
+                        @csrf @method('DELETE')
+                        <button type="button"
+                            @click="modalAction = 'delete'; modalOpen = true"
+                            class="px-4 py-2 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">
+                            Hapus Permanen
+                        </button>
+                    </form>
+                    @endcan
 
-                @cannot('update', $reservation)
-                @can('cancel', $reservation)
-                <form action="{{ route('reservations.cancel', $reservation) }}" method="POST"
-                    onsubmit="return confirm('Batalkan reservasi {{ $reservation->booking_code }}?')">
-                    @csrf @method('PATCH')
-                    <button type="submit"
-                        class="px-4 py-2 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">
-                        Batalkan Reservasi
-                    </button>
-                </form>
-                @endcan
-                @endcannot
-            </div>
+                    @cannot('update', $reservation)
+                    @can('cancel', $reservation)
+                    <form x-ref="cancelGuestForm" action="{{ route('reservations.cancel', $reservation) }}" method="POST">
+                        @csrf @method('PATCH')
+                        <button type="button"
+                            @click="modalAction = 'cancel_guest'; modalOpen = true"
+                            class="px-4 py-2 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">
+                            Batalkan Reservasi
+                        </button>
+                    </form>
+                    @endcan
+                    @endcannot
+                </div>
 
-            <!-- Aksi Transisi Status untuk Staf -->
-            <div class="flex flex-wrap items-center gap-2.5 ml-auto">
-                @if(in_array($reservation->status, ['pending', 'confirmed'], true))
-                <a href="{{ route('reservations.edit', $reservation) }}"
-                    class="px-4 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
-                    Edit Reservasi
-                </a>
-                @endif
-
-                @can('update', $reservation)
-                @if(in_array($reservation->status, ['pending', 'confirmed'], true))
-                <form action="{{ route('reservations.status', $reservation) }}" method="POST"
-                    onsubmit="return confirm('Batalkan reservasi {{ $reservation->booking_code }}?')">
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="status" value="cancelled">
-                    <button type="submit"
-                        class="px-4 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
-                        Batalkan
-                    </button>
-                </form>
-                @endif
-                <!-- Aksi Transisi Status untuk Staf -->
+                <!-- Aksi Cetak, Edit & Transisi Status -->
                 <div class="flex flex-wrap items-center gap-2.5 ml-auto">
                     <a href="{{ route('reservations.invoice', $reservation) }}"
                         target="_blank"
@@ -230,12 +210,24 @@ $currentStep = $steps[$reservation->status]['step'] ?? 0;
                         <span>Cetak Bukti Reservasi</span>
                     </a>
 
+                    @can('update', $reservation)
                     @if(in_array($reservation->status, ['pending', 'confirmed'], true))
                     <a href="{{ route('reservations.edit', $reservation) }}"
                         class="px-4 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
                         Edit Reservasi
                     </a>
+
+                    <form x-ref="cancelStaffForm" action="{{ route('reservations.status', $reservation) }}" method="POST">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="status" value="cancelled">
+                        <button type="button"
+                            @click="modalAction = 'cancel_staff'; modalOpen = true"
+                            class="px-4 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+                            Batalkan
+                        </button>
+                    </form>
                     @endif
+
                     @if($reservation->status === 'pending')
                     <form action="{{ route('reservations.status', $reservation) }}" method="POST">
                         @csrf @method('PATCH')
@@ -364,4 +356,96 @@ $currentStep = $steps[$reservation->status]['step'] ?? 0;
             </div>
         </div>
     </div>
-    @endsection
+
+    <!-- Modal Konfirmasi Ringkas (Hapus / Batalkan Reservasi) -->
+    <div x-show="modalOpen"
+        x-cloak
+        style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true">
+        <!-- Backdrop -->
+        <div x-show="modalOpen"
+            x-transition:enter="ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="modalOpen = false"
+            class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"></div>
+
+        <!-- Panel Dialog -->
+        <div x-show="modalOpen"
+            x-transition:enter="ease-out duration-200"
+            x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:leave="ease-in duration-150"
+            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+            x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+            class="relative w-full max-w-md bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden z-10">
+
+            <div class="p-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
+                            :class="modalAction === 'delete'
+                                ? 'bg-rose-50 border-rose-200 text-rose-700'
+                                : 'bg-amber-50 border-amber-200 text-amber-800'">
+                            <svg x-show="modalAction === 'delete'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <svg x-show="modalAction !== 'delete'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <h3 class="font-editorial text-xl text-stone-900 leading-snug"
+                                x-text="modalAction === 'delete' ? 'Hapus Permanen Reservasi?' : 'Batalkan Reservasi?'"></h3>
+
+                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction === 'delete'">
+                                Data reservasi <span class="font-mono font-semibold text-stone-900">{{ $reservation->booking_code }}</span>
+                                atas nama <span class="font-semibold text-stone-900">{{ $reservation->user->name }}</span> akan dihapus permanen.
+                            </p>
+
+                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction !== 'delete'">
+                                Reservasi <span class="font-mono font-semibold text-stone-900">{{ $reservation->booking_code }}</span>
+                                (Unit {{ $room->room_number }}) akan dibatalkan dan kamar kembali tersedia.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="button" @click="modalOpen = false"
+                        class="text-stone-400 hover:text-stone-700 transition p-1 rounded-lg shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-stone-50/80 border-t border-stone-200 flex items-center justify-end gap-2.5">
+                <button type="button"
+                    @click="modalOpen = false"
+                    class="px-4 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+                    Batal
+                </button>
+
+                <button type="button"
+                    @click="
+                        if (modalAction === 'delete') $refs.deleteForm.submit();
+                        if (modalAction === 'cancel_guest') $refs.cancelGuestForm.submit();
+                        if (modalAction === 'cancel_staff') $refs.cancelStaffForm.submit();
+                    "
+                    class="px-4 py-2 rounded-lg text-xs font-semibold text-white transition"
+                    :class="modalAction === 'delete'
+                        ? 'bg-rose-700 hover:bg-rose-800'
+                        : 'bg-amber-800 hover:bg-amber-900'"
+                    x-text="modalAction === 'delete' ? 'Ya, Hapus' : 'Ya, Batalkan'">
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

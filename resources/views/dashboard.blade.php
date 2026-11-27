@@ -32,29 +32,42 @@
         </div>
     </div>
 
-    <!-- Ringkasan Reservasi Aktif Tamu -->
+    <!-- Kartu Statistik Terpisah Tamu -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <x-stat-card title="Reservasi Aktif" value="{{ $guestActiveCount }} Pesanan" subtitle="Menunggu, terkonfirmasi, atau in-house">
+        <x-stat-card tone="rose"
+                     title="Reservasi Aktif"
+                     value="{{ $guestActiveCount }} Pesanan"
+                     trend="{{ $guestActiveCount > 0 ? 'Aktif' : 'Kosong' }}"
+                     trend-direction="{{ $guestActiveCount > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Menunggu / In-House">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Jadwal Terdekat"
+        <x-stat-card tone="sky"
+                     title="Jadwal Terdekat"
                      value="{{ $activeStay ? $activeStay->check_in_date->format('d M Y') : 'Belum Ada' }}"
-                     subtitle="{{ $activeStay ? 'Kamar ' . $activeStay->room->room_number . ' (' . $activeStay->booking_code . ')' : 'Silakan pilih suite di katalog' }}">
+                     trend="{{ $activeStay ? 'Kamar ' . $activeStay->room->room_number : 'Siap Pesan' }}"
+                     trend-direction="{{ $activeStay ? 'up' : 'neutral' }}"
+                     subtitle="{{ $activeStay ? $activeStay->booking_code : 'Pilih Suite di Katalog' }}">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Riwayat Selesai" value="{{ $guestCompletedCount }} Kunjungan" subtitle="Total pengalaman menginap selesai">
+        <x-stat-card tone="emerald"
+                     title="Riwayat Selesai"
+                     value="{{ $guestCompletedCount }} Kunjungan"
+                     trend="{{ $guestCompletedCount }}x"
+                     trend-direction="up"
+                     subtitle="Pengalaman Menginap">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
             </x-slot:icon>
@@ -156,35 +169,55 @@
             ]);
     @endphp
 
-    <!-- KPI Strip Admin & Resepsionis -->
+    <!-- Kartu KPI Terpisah Admin & Resepsionis -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <x-stat-card title="Tingkat Okupansi" value="{{ $occupancyRate }}%" subtitle="{{ $occupiedRooms }} dari {{ $totalRooms }} unit terisi">
+        <x-stat-card tone="rose"
+                     title="Tingkat Okupansi"
+                     value="{{ $occupancyRate }}%"
+                     trend="{{ $occupiedRooms }}/{{ $totalRooms }}"
+                     trend-direction="{{ $occupancyRate >= 50 ? 'up' : 'neutral' }}"
+                     subtitle="Unit Kamar Terisi">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M18 20V10M12 20V4M6 20v-6"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Kamar Tersedia" value="{{ $availableRooms }} Unit" subtitle="Siap menerima tamu hari ini">
+        <x-stat-card tone="emerald"
+                     title="Kamar Tersedia"
+                     value="{{ $availableRooms }} Unit"
+                     trend="{{ $availPct }}%"
+                     trend-direction="{{ $availableRooms > 0 ? 'up' : 'down' }}"
+                     subtitle="Siap Terima Tamu">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Check-In Hari Ini" value="{{ $todayCheckIns }} Tamu" subtitle="Jadwal kedatangan aktif">
+        <x-stat-card tone="sky"
+                     title="Check-In Hari Ini"
+                     value="{{ $todayCheckIns }} Tamu"
+                     trend="{{ $todayCheckIns > 0 ? 'Aktif' : '0 Jadwal' }}"
+                     trend-direction="{{ $todayCheckIns > 0 ? 'up' : 'neutral' }}"
+                     subtitle="Kedatangan Hari Ini">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>
                 </svg>
             </x-slot:icon>
         </x-stat-card>
 
-        <x-stat-card title="Total Pendapatan" value="Rp {{ number_format($totalRevenue, 0, ',', '.') }}" subtitle="Reservasi terkonfirmasi & selesai">
+        <x-stat-card tone="amber"
+                     title="Total Pendapatan"
+                     value="Rp {{ number_format($totalRevenue, 0, ',', '.') }}"
+                     trend="Valid"
+                     trend-direction="up"
+                     subtitle="Reservasi Selesai">
             <x-slot:icon>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                 </svg>
             </x-slot:icon>
@@ -212,7 +245,7 @@
                 this.selected = (this.selected === key) ? 'all' : key;
             }
          }"
-         class="bg-white border border-stone-200 rounded-xl p-6 mb-6">
+         class="bg-white border border-stone-200 rounded-2xl p-6 mb-6">
 
         <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-stone-100">
             <div>
@@ -383,7 +416,7 @@
     </div>
 
     <!-- Tabel Aktivitas Reservasi Terbaru -->
-    <div class="bg-white border border-stone-200 rounded-xl overflow-hidden">
+    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between gap-4">
             <div>
                 <h3 class="font-semibold text-stone-900">Aktivitas Reservasi Terbaru</h3>

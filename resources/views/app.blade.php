@@ -12,6 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/inertia.js'])
     @inertiaHead
     <style>
+        html { scroll-behavior: smooth; }
         .font-editorial { font-family: 'Instrument Serif', Georgia, serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

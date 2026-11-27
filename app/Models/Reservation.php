@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class Reservation extends Model
 {
@@ -32,6 +34,52 @@ class Reservation extends Model
             'total_nights' => 'integer',
             'total_price' => 'integer',
         ];
+    }
+
+    public static function autoCheckoutExpired(): int
+    {
+        return Cache::lock('reservations:auto-checkout', 10)->get(function () {
+            return DB::transaction(function () {
+                $now = now();
+                $today = $now->toDateString();
+                $isPastCheckoutHour = $now->format('H:i') >= '12:00';
+
+                // 1. Proses check-out otomatis untuk reservasi yang melewati batas waktu
+                $updatedCount = self::query()
+                    ->where('status', 'checked_in')
+                    ->where(function ($query) use ($today, $isPastCheckoutHour) {
+                        $query->whereDate('check_out_date', '<', $today);
+
+                        if ($isPastCheckoutHour) {
+                            $query->orWhereDate('check_out_date', '=', $today);
+                        }
+                    })
+                    ->update([
+                        'status' => 'checked_out',
+                        'updated_at' => $now,
+                    ]);
+
+                // 2. Sinkronisasi status fisik kamar:
+                // Semua kamar 'occupied' yang tidak lagi punya reservasi aktif 'checked_in' dikembalikan ke 'available'
+                $activeCheckedInRoomIds = self::query()
+                    ->where('status', 'checked_in')
+                    ->pluck('room_id')
+                    ->unique();
+
+                $roomsToRelease = Room::query()->where('status', 'occupied');
+
+                if ($activeCheckedInRoomIds->isNotEmpty()) {
+                    $roomsToRelease->whereNotIn('id', $activeCheckedInRoomIds);
+                }
+
+                $roomsToRelease->update([
+                    'status' => 'available',
+                    'updated_at' => $now,
+                ]);
+
+                return $updatedCount;
+            });
+        }) ?? 0;
     }
 
     public function user(): BelongsTo

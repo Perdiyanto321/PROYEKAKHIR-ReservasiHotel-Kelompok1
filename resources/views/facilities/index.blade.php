@@ -3,27 +3,46 @@
 @section('header', 'Master Fasilitas Kamar')
 
 @section('content')
+@php
+    $usedPct = $stats['total'] > 0 ? round(($stats['used'] / $stats['total']) * 100) : 0;
+@endphp
+
 <!-- KPI Ringkas -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <x-stat-card title="Total Fasilitas" value="{{ $stats['total'] }} Item" subtitle="Terdaftar di master data">
+    <x-stat-card tone="amber"
+                 title="Total Fasilitas"
+                 value="{{ $stats['total'] }} Item"
+                 trend="{{ $stats['total'] > 0 ? 'Terdaftar' : 'Kosong' }}"
+                 trend-direction="{{ $stats['total'] > 0 ? 'up' : 'neutral' }}"
+                 subtitle="Master Data">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <polyline points="20 6 9 17 4 12"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Sedang Dipakai" value="{{ $stats['used'] }} Fasilitas" subtitle="Terhubung ke minimal satu tipe kamar">
+    <x-stat-card tone="emerald"
+                 title="Sedang Dipakai"
+                 value="{{ $stats['used'] }} Fasilitas"
+                 trend="{{ $usedPct }}%"
+                 trend-direction="{{ $stats['used'] > 0 ? 'up' : 'neutral' }}"
+                 subtitle="Terhubung ke Tipe Kamar">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
             </svg>
         </x-slot:icon>
     </x-stat-card>
 
-    <x-stat-card title="Belum Dipakai" value="{{ $stats['unused'] }} Fasilitas" subtitle="Aman untuk dihapus">
+    <x-stat-card tone="sky"
+                 title="Belum Dipakai"
+                 value="{{ $stats['unused'] }} Fasilitas"
+                 trend="{{ $stats['unused'] > 0 ? 'Standby' : '0 Item' }}"
+                 trend-direction="neutral"
+                 subtitle="Aman Untuk Dihapus">
         <x-slot:icon>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
             </svg>
         </x-slot:icon>
