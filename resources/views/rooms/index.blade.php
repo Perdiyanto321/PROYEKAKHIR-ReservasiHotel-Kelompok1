@@ -75,10 +75,10 @@
      }"
      class="space-y-6">
 
-    <div class="bg-white border border-stone-200 rounded-xl overflow-hidden">
+    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
         <!-- Toolbar Atas -->
         <div class="p-5 border-b border-stone-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <form method="GET" action="{{ route('rooms.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+            <form method="GET" action="{{ route('rooms.index') }}" class="flex flex-wrap items-center gap-3 flex-1">
                 @if(request('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
@@ -117,7 +117,7 @@
                 </button>
 
                 @if(request()->hasAny(['cari', 'status', 'room_type_id', 'floor']))
-                    <a href="{{ route('rooms.index') }}" class="px-2.5 py-2 text-xs font-medium text-stone-500 hover:text-stone-900">
+                    <a href="{{ route('rooms.index') }}" class="px-3 py-2 text-xs font-medium text-stone-500 hover:text-stone-900">
                         Reset
                     </a>
                 @endif
@@ -129,7 +129,7 @@
                     <button type="button"
                             @click="setView('matrix')"
                             :class="viewMode === 'matrix' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition">
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
                         </svg>
@@ -138,7 +138,7 @@
                     <button type="button"
                             @click="setView('table')"
                             :class="viewMode === 'table' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition">
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
                         </svg>
@@ -177,9 +177,9 @@
             @foreach($tabs as $key => $tab)
                 @php $isActive = ($activeStatus === $key); @endphp
                 <a href="{{ route('rooms.index', array_filter(['status' => $key ?: null, 'cari' => request('cari'), 'room_type_id' => request('room_type_id'), 'floor' => request('floor')])) }}"
-                   class="inline-flex items-center gap-2 px-3.5 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap {{ $isActive ? 'border-amber-800 text-amber-900 font-semibold' : 'border-transparent text-stone-600 hover:text-stone-900 hover:border-stone-300' }}">
+                   class="inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap {{ $isActive ? 'border-amber-800 text-amber-900 font-semibold' : 'border-transparent text-stone-600 hover:text-stone-900 hover:border-stone-300' }}">
                     <span>{{ $tab['label'] }}</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums {{ $isActive ? 'bg-amber-100 text-amber-900' : 'bg-stone-200/70 text-stone-600' }}">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] tabular-nums {{ $isActive ? 'bg-amber-100 text-amber-900' : 'bg-stone-200/70 text-stone-600' }}">
                         {{ $tab['count'] }}
                     </span>
                 </a>
@@ -196,10 +196,10 @@
         <!-- MODE A: MATRIKS KAMAR PER LANTAI -->
         <div x-show="viewMode === 'matrix'" class="space-y-6">
             @foreach($rooms->groupBy('floor') as $floorNumber => $floorRooms)
-                <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6">
-                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-stone-100">
+                <div class="bg-white border border-stone-200 rounded-2xl p-6">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-stone-100">
                         <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-[#181512] text-amber-300 font-editorial text-lg flex items-center justify-center">
+                            <span class="w-9 h-9 rounded-xl bg-[#181512] text-amber-300 font-editorial text-lg flex items-center justify-center">
                                 {{ $floorNumber }}
                             </span>
                             <div>
@@ -212,95 +212,140 @@
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         @foreach($floorRooms as $room)
                             @php
                                 $activeGuest = $room->reservations->firstWhere('status', 'checked_in');
                                 $nextBooking = $room->reservations->firstWhere('status', 'confirmed');
+
+                                $statusMeta = match($room->status) {
+                                    'tersedia' => ['label' => 'Tersedia', 'dot' => 'bg-emerald-500', 'text' => 'text-stone-900'],
+                                    'terisi' => ['label' => 'Terisi', 'dot' => 'bg-amber-500', 'text' => 'text-stone-900'],
+                                    'maintenance' => ['label' => 'Maintenance', 'dot' => 'bg-rose-500', 'text' => 'text-rose-700'],
+                                    default => ['label' => ucfirst($room->status), 'dot' => 'bg-stone-400', 'text' => 'text-stone-800'],
+                                };
                             @endphp
-                            <div class="rounded-xl border border-stone-200 bg-stone-50/40 hover:bg-white hover:border-stone-300 transition flex flex-col justify-between overflow-hidden">
-                                <div class="p-4 space-y-3">
-                                    <!-- Baris Nomor Kamar & Status -->
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div>
-                                            <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Unit</span>
-                                            <h4 class="font-mono text-xl font-bold text-stone-900 tracking-tight leading-none mt-0.5">
-                                                {{ $room->room_number }}
-                                            </h4>
+
+                            <div class="group bg-white border border-stone-200 rounded-3xl p-4 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 flex flex-col justify-between">
+                                <div>
+                                    <!-- Foto Kamar + Floating Badges -->
+                                    <div class="relative w-full rounded-2xl bg-stone-100 overflow-hidden" style="height: 180px;">
+                                        <img src="{{ $room->roomType->cover_url }}"
+                                             alt="Kamar {{ $room->room_number }} - {{ $room->roomType->name }}"
+                                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+
+                                        <!-- Floating Pill Status (Kiri Atas) -->
+                                        <div class="absolute top-3 left-3 z-10">
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white shadow-sm text-[11px] font-semibold leading-none {{ $statusMeta['text'] }}">
+                                                <span class="w-2 h-2 rounded-full {{ $statusMeta['dot'] }}"></span>
+                                                {{ $statusMeta['label'] }}
+                                            </span>
                                         </div>
-                                        <x-status-badge :status="$room->status" />
+
+                                        <!-- Floating Nomor Unit (Kanan Atas) -->
+                                        <div class="absolute top-3 right-3 z-10">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#181512]/85 text-amber-50 font-mono text-[11px] font-bold leading-none shadow-sm">
+                                                #{{ $room->room_number }}
+                                            </span>
+                                        </div>
                                     </div>
 
-                                    <!-- Tipe & Tarif -->
-                                    <div class="pt-2 border-t border-stone-200/70">
-                                        <p class="text-xs font-semibold text-stone-800 truncate">{{ $room->roomType->name }}</p>
-                                        <p class="text-xs text-stone-500 tabular-nums mt-0.5">
-                                            Rp {{ number_format($room->roomType->base_price, 0, ',', '.') }} / malam
-                                        </p>
-                                    </div>
+                                    <!-- Konten Teks & Spesifikasi -->
+                                    <div class="px-1 pt-4">
+                                        <!-- Baris Judul Tipe Kamar & Harga -->
+                                        <div class="flex items-baseline justify-between gap-3">
+                                            <h4 class="text-sm font-bold text-stone-900 tracking-tight truncate" title="{{ $room->roomType->name }}">
+                                                {{ $room->roomType->name }}
+                                            </h4>
+                                            <p class="text-xs font-bold text-stone-900 tabular-nums shrink-0">
+                                                Rp {{ number_format($room->roomType->base_price, 0, ',', '.') }}<span class="text-[11px] font-normal text-stone-400">/mlm</span>
+                                            </p>
+                                        </div>
 
-                                    <!-- Konteks Penghuni / Status Operasional -->
-                                    <div class="min-h-[2.75rem] flex items-center">
-                                        @if($room->status === 'terisi' && $activeGuest)
-                                            <div class="w-full px-3 py-2 rounded-lg bg-amber-900/[0.06] border border-amber-800/20 text-xs">
-                                                <p class="font-semibold text-stone-900 truncate">{{ $activeGuest->user->name }}</p>
-                                                <p class="text-[11px] text-stone-500 tabular-nums">Check-out {{ $activeGuest->check_out_date->format('d M') }}</p>
-                                            </div>
-                                        @elseif($room->status === 'tersedia' && $nextBooking)
-                                            <div class="w-full px-3 py-2 rounded-lg bg-stone-100 border border-stone-200/80 text-xs">
-                                                <p class="text-[11px] text-stone-500">Booking berikutnya:</p>
-                                                <p class="font-medium text-stone-800 truncate">{{ $nextBooking->user->name }} ({{ $nextBooking->check_in_date->format('d M') }})</p>
-                                            </div>
-                                        @elseif($room->status === 'maintenance')
-                                            <p class="text-[11px] text-rose-800/90 leading-snug">
+                                        <!-- Subteks Status / Tamu -->
+                                        <p class="mt-2 text-xs leading-relaxed truncate {{ $room->status === 'terisi' && $activeGuest ? 'text-amber-900 font-medium' : ($room->status === 'maintenance' ? 'text-rose-700' : 'text-stone-500') }}">
+                                            @if($room->status === 'terisi' && $activeGuest)
+                                                Tamu: {{ $activeGuest->user->name }} &bull; Out {{ $activeGuest->check_out_date->format('d M') }}
+                                            @elseif($room->status === 'tersedia' && $nextBooking)
+                                                Next: {{ $nextBooking->user->name }} ({{ $nextBooking->check_in_date->format('d M') }})
+                                            @elseif($room->status === 'maintenance')
                                                 Unit sedang dalam pemeliharaan / pembersihan.
-                                            </p>
-                                        @else
-                                            <p class="text-[11px] text-stone-400">
+                                            @else
                                                 Siap untuk reservasi baru atau walk-in.
-                                            </p>
-                                        @endif
+                                            @endif
+                                        </p>
+
+                                        <!-- Baris 3 Spesifikasi Sejajar -->
+                                        <div class="mt-4 pt-4 border-t border-stone-100 flex items-center justify-between text-xs font-medium text-stone-600 tabular-nums">
+                                            <span class="inline-flex items-center gap-1.5">
+                                                <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                                    <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 16h20"/>
+                                                </svg>
+                                                Unit {{ $room->room_number }}
+                                            </span>
+
+                                            <span class="h-4 w-px bg-stone-200"></span>
+
+                                            <span class="inline-flex items-center gap-1.5">
+                                                <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                                                </svg>
+                                                {{ $room->roomType->capacity ?? 2 }} Tamu
+                                            </span>
+
+                                            <span class="h-4 w-px bg-stone-200"></span>
+
+                                            <span class="inline-flex items-center gap-1.5">
+                                                <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+                                                </svg>
+                                                Lantai {{ $room->floor }}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Footer Aksi Kartu -->
-                                <div class="px-4 py-2.5 bg-white border-t border-stone-200/80 flex items-center justify-between gap-2">
+                                <!-- Tombol Aksi Bawah -->
+                                <div class="mt-5 px-1 flex items-center gap-3">
                                     @if($room->status === 'terisi' && $activeGuest)
                                         <a href="{{ route('reservations.show', $activeGuest) }}"
-                                           class="flex-1 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold text-center hover:bg-amber-100 transition">
+                                           class="flex-1 py-2.5 px-3 rounded-full bg-amber-50 border border-amber-200 text-amber-950 text-xs font-semibold leading-none text-center hover:bg-amber-100 transition">
                                             Folio Tamu
                                         </a>
                                     @elseif($room->status === 'tersedia')
-                                        <form action="{{ route('rooms.update', $room) }}" method="POST" class="flex-1">
+                                        <form action="{{ route('rooms.update', $room) }}" method="POST" class="flex-1 m-0">
                                             @csrf @method('PUT')
                                             <input type="hidden" name="room_number" value="{{ $room->room_number }}">
                                             <input type="hidden" name="room_type_id" value="{{ $room->room_type_id }}">
                                             <input type="hidden" name="floor" value="{{ $room->floor }}">
                                             <input type="hidden" name="status" value="maintenance">
                                             <input type="hidden" name="quick_status" value="1">
-                                            <button type="submit" class="w-full py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-stone-700 text-[11px] font-semibold hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200 transition">
+                                            <button type="submit" class="w-full py-2.5 px-3 rounded-full border border-stone-200 bg-stone-50 text-stone-700 text-xs font-semibold leading-none hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200 transition">
                                                 Maintenance
                                             </button>
                                         </form>
                                     @elseif($room->status === 'maintenance')
-                                        <form action="{{ route('rooms.update', $room) }}" method="POST" class="flex-1">
+                                        <form action="{{ route('rooms.update', $room) }}" method="POST" class="flex-1 m-0">
                                             @csrf @method('PUT')
                                             <input type="hidden" name="room_number" value="{{ $room->room_number }}">
                                             <input type="hidden" name="room_type_id" value="{{ $room->room_type_id }}">
                                             <input type="hidden" name="floor" value="{{ $room->floor }}">
                                             <input type="hidden" name="status" value="tersedia">
                                             <input type="hidden" name="quick_status" value="1">
-                                            <button type="submit" class="w-full py-1.5 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold hover:bg-emerald-900 transition">
+                                            <button type="submit" class="w-full py-2.5 px-3 rounded-full bg-emerald-800 text-white text-xs font-semibold leading-none hover:bg-emerald-900 transition">
                                                 Set Tersedia
                                             </button>
                                         </form>
                                     @else
-                                        <span class="flex-1 text-center text-[11px] text-stone-400">Terisi</span>
+                                        <span class="flex-1 py-2.5 px-3 rounded-full bg-stone-100 text-center text-xs font-medium leading-none text-stone-400">
+                                            Terisi
+                                        </span>
                                     @endif
 
                                     <a href="{{ route('rooms.show', $room) }}"
-                                       class="px-3 py-1.5 rounded-lg border border-stone-200 bg-white text-[11px] font-semibold text-stone-700 hover:bg-stone-100 transition">
-                                        Detail
+                                       class="flex-1 py-2.5 px-3 rounded-full bg-[#181512] text-amber-50 text-xs font-semibold leading-none text-center hover:bg-stone-900 transition">
+                                        Lihat Detail
                                     </a>
                                 </div>
                             </div>
