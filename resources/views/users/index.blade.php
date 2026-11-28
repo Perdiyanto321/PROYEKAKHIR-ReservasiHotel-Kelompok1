@@ -41,37 +41,6 @@
     x-data="userRoleManager({ openCreateInitial: @js($errors->any()) })"
     class="max-w-7xl mx-auto space-y-6"
 >
-    <!-- Notifikasi Flash Message -->
-    @if (session('success'))
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold shrink-0">&#10003;</span>
-                <span class="font-medium">{{ session('success') }}</span>
-            </div>
-            <button type="button" x-on:click="$el.parentElement.remove()" class="text-emerald-700 hover:text-emerald-950 font-bold px-1.5">&times;</button>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-[11px] font-bold shrink-0">!</span>
-                <span class="font-medium">{{ session('error') }}</span>
-            </div>
-            <button type="button" x-on:click="$el.parentElement.remove()" class="text-rose-700 hover:text-rose-950 font-bold px-1.5">&times;</button>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-1">
-            <p class="font-semibold">Mohon periksa kembali isian formulir:</p>
-            <ul class="list-disc list-inside space-y-0.5 text-rose-800">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     <!-- Kartu Ringkasan KPI -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

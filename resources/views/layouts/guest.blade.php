@@ -34,5 +34,7 @@
             </div>
         </div>
     @endif
+    <x-toast-notification />
+    @stack('scripts')
 </body>
 </html>
