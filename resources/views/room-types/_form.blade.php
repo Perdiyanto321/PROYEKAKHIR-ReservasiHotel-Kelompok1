@@ -1,7 +1,8 @@
 @php
     $isEdit = isset($roomType);
     $selectedFacilities = old('facilities', $isEdit ? $roomType->facilities->pluck('id')->toArray() : []);
-    $initialPreview = $isEdit ? $roomType->cover_url : 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';
+    $fallbackPreview = 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';
+    $initialPreview = $isEdit ? $roomType->cover_url : $fallbackPreview;
 @endphp
 
 <div x-data="{
@@ -9,6 +10,7 @@
         name: @js(old('name', $isEdit ? $roomType->name : 'Deluxe Garden Suite')),
         capacity: {{ (int) old('capacity', $isEdit ? $roomType->capacity : 2) }},
         previewUrl: @js($initialPreview),
+        fallbackUrl: @js($fallbackPreview),
         hasNewFile: false,
         fileName: '',
         removeExisting: false,
@@ -29,6 +31,11 @@
             this.previewUrl = @js($initialPreview);
             this.hasNewFile = false;
             this.fileName = '';
+        },
+        handleImageError() {
+            if (this.previewUrl !== this.fallbackUrl) {
+                this.previewUrl = this.fallbackUrl;
+            }
         }
      }"
      class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -144,7 +151,9 @@
 
         <!-- Live Preview Card -->
         <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
-            <img :src="previewUrl"
+            <img src="{{ $initialPreview }}"
+                 :src="previewUrl"
+                 @error="handleImageError()"
                  alt="Pratinjau Foto Kamar"
                  class="w-full h-full object-cover transition-all duration-300">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>

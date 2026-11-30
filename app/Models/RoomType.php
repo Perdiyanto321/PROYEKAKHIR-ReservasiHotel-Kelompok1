@@ -38,9 +38,17 @@ class RoomType extends Model
         $raw = $this->image ?? $this->image_url ?? null;
 
         if ($raw) {
-            return Str::startsWith($raw, ['http://', 'https://'])
-                ? $raw
-                : asset('storage/' . ltrim($raw, '/'));
+            if (Str::startsWith($raw, ['http://', 'https://'])) {
+                return $raw;
+            }
+
+            $path = ltrim($raw, '/');
+
+            if (Str::startsWith($path, ['images/', 'storage/'])) {
+                return asset($path);
+            }
+
+            return asset('storage/' . $path);
         }
 
         $typeName = strtolower($this->name ?? '');
