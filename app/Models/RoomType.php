@@ -38,7 +38,7 @@ class RoomType extends Model
         $raw = $this->image ?? $this->image_url ?? null;
 
         if ($raw) {
-            if (Str::startsWith($raw, ['http://', 'https://'])) {
+            if (Str::startsWith($raw, ['http://', 'https://', 'data:image/'])) {
                 return $raw;
             }
 
