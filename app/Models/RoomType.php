@@ -42,13 +42,15 @@ class RoomType extends Model
                 return $raw;
             }
 
-            $path = ltrim($raw, '/');
+            $path = str_replace('\\', '/', ltrim($raw, '/\\'));
+            $path = preg_replace('#^public/#', '', $path);
+            $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
 
             if (Str::startsWith($path, ['images/', 'storage/'])) {
-                return asset($path);
+                return asset($encodedPath);
             }
 
-            return asset('storage/' . $path);
+            return asset('storage/' . $encodedPath);
         }
 
         $typeName = strtolower($this->name ?? '');

@@ -153,7 +153,7 @@
         <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
             <img src="{{ $initialPreview }}"
                  :src="previewUrl"
-                 @error="handleImageError()"
+                 x-on:error="handleImageError()"
                  alt="Pratinjau Foto Kamar"
                  class="w-full h-full object-cover transition-all duration-300">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
