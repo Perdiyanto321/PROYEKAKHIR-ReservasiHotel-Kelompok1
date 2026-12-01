@@ -33,6 +33,15 @@ $steps = [
     'checked_out' => ['step' => 4, 'label' => 'Checked-Out'],
 ];
 $currentStep = $steps[$reservation->status]['step'] ?? 0;
+
+$paymentStatus = $reservation->payment_status ?? 'unpaid';
+$paymentBadge = match ($paymentStatus) {
+    'paid' => ['label' => 'Lunas (Paid)', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+    'pending' => ['label' => 'Menunggu Pembayaran', 'class' => 'bg-amber-50 text-amber-800 border-amber-200'],
+    'expired' => ['label' => 'Kedaluwarsa', 'class' => 'bg-stone-100 text-stone-700 border-stone-300'],
+    'failed' => ['label' => 'Pembayaran Gagal', 'class' => 'bg-rose-50 text-rose-800 border-rose-200'],
+    default => ['label' => 'Belum Dibayar', 'class' => 'bg-stone-100 text-stone-700 border-stone-200'],
+};
 @endphp
 
 <div x-data="{ modalOpen: false, modalAction: null }" @keydown.escape.window="modalOpen = false">
@@ -166,6 +175,69 @@ $currentStep = $steps[$reservation->status]['step'] ?? 0;
                                 Rp {{ number_format($reservation->total_price, 0, ',', '.') }}
                             </span>
                         </div>
+                    </div>
+
+                    <!-- Kartu Status & Aksi Pembayaran Midtrans -->
+                    <div id="midtrans-payment-box"
+                        class="mt-5 p-4 rounded-xl border {{ $paymentStatus === 'paid' ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-stone-50/90 border-stone-200' }}">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Status Pembayaran</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $paymentBadge['class'] }}">
+                                        {{ $paymentBadge['label'] }}
+                                    </span>
+                                </div>
+
+                                @if($paymentStatus === 'paid')
+                                <p class="mt-1.5 text-xs text-emerald-900">
+                                    Dibayar lunas
+                                    @if($reservation->payment_type)
+                                        via <span class="font-semibold uppercase">{{ str_replace('_', ' ', $reservation->payment_type) }}</span>
+                                    @endif
+                                    @if($reservation->paid_at)
+                                        pada {{ $reservation->paid_at->format('d M Y, H:i') }} WIB
+                                    @endif
+                                </p>
+                                @elseif($reservation->status === 'cancelled')
+                                <p class="mt-1.5 text-xs text-stone-500">
+                                    Pembayaran dinonaktifkan karena reservasi telah dibatalkan.
+                                </p>
+                                @else
+                                <p class="mt-1.5 text-xs text-stone-600">
+                                    Selesaikan pembayaran online secara instan melalui Virtual Account, QRIS, E-Wallet, atau Kartu Kredit.
+                                </p>
+                                @endif
+                            </div>
+
+                            @if($paymentStatus !== 'paid' && $reservation->status !== 'cancelled')
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if($reservation->midtrans_order_id)
+                                <button type="button"
+                                    id="btn-sync-midtrans"
+                                    onclick="syncMidtransPayment()"
+                                    class="px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition disabled:opacity-50">
+                                    Cek Status Bayar
+                                </button>
+                                @endif
+
+                                <button type="button"
+                                    id="btn-pay-midtrans"
+                                    onclick="payWithMidtrans()"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 transition shadow-xs disabled:opacity-50">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                                        <line x1="2" y1="10" x2="22" y2="10" />
+                                    </svg>
+                                    <span id="btn-pay-midtrans-label">
+                                        {{ $paymentStatus === 'pending' ? 'Lanjutkan Pembayaran' : 'Bayar Sekarang' }}
+                                    </span>
+                                </button>
+                            </div>
+                            @endif
+                        </div>
+
+                        <p id="midtrans-feedback" class="hidden mt-3 text-xs font-medium rounded-lg px-3 py-2"></p>
                     </div>
                 </div>
             </div>
@@ -448,4 +520,107 @@ $currentStep = $steps[$reservation->status]['step'] ?? 0;
         </div>
     </div>
 </div>
+
+@if($paymentStatus !== 'paid' && $reservation->status !== 'cancelled')
+<script src="{{ config('midtrans.snap_js_url') }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
+<script>
+    const midtransTokenUrl = "{{ route('reservations.payment.token', $reservation) }}";
+    const midtransSyncUrl = "{{ route('reservations.payment.sync', $reservation) }}";
+    const csrfToken = "{{ csrf_token() }}";
+
+    function showMidtransFeedback(message, type = 'info') {
+        const el = document.getElementById('midtrans-feedback');
+        if (!el) return;
+
+        el.textContent = message;
+        el.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border', 'border-rose-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+
+        if (type === 'error') {
+            el.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+        } else if (type === 'success') {
+            el.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        } else {
+            el.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+        }
+    }
+
+    async function syncMidtransPayment(reloadAfter = true) {
+        const syncBtn = document.getElementById('btn-sync-midtrans');
+        if (syncBtn) syncBtn.disabled = true;
+
+        try {
+            const response = await fetch(midtransSyncUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            });
+
+            if (response.ok && reloadAfter) {
+                window.location.reload();
+            }
+        } catch (err) {
+            if (syncBtn) syncBtn.disabled = false;
+        }
+    }
+
+    async function payWithMidtrans() {
+        const payBtn = document.getElementById('btn-pay-midtrans');
+        const payLabel = document.getElementById('btn-pay-midtrans-label');
+        const originalText = payLabel ? payLabel.textContent : 'Bayar Sekarang';
+
+        if (typeof window.snap === 'undefined') {
+            showMidtransFeedback('Script Midtrans Snap belum termuat. Periksa koneksi internet atau MIDTRANS_CLIENT_KEY.', 'error');
+            return;
+        }
+
+        if (payBtn) payBtn.disabled = true;
+        if (payLabel) payLabel.textContent = 'Memproses...';
+
+        try {
+            const response = await fetch(midtransTokenUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.snap_token) {
+                throw new Error(data.message || 'Gagal mendapatkan token pembayaran Midtrans.');
+            }
+
+            window.snap.pay(data.snap_token, {
+                onSuccess: async function () {
+                    showMidtransFeedback('Pembayaran berhasil! Memperbarui status reservasi...', 'success');
+                    await syncMidtransPayment(true);
+                },
+                onPending: async function () {
+                    showMidtransFeedback('Instruksi pembayaran dibuat. Menyinkronkan status...', 'info');
+                    await syncMidtransPayment(true);
+                },
+                onError: function () {
+                    showMidtransFeedback('Terjadi kesalahan saat memproses pembayaran di Midtrans.', 'error');
+                    if (payBtn) payBtn.disabled = false;
+                    if (payLabel) payLabel.textContent = originalText;
+                },
+                onClose: function () {
+                    showMidtransFeedback('Jendela pembayaran ditutup sebelum transaksi selesai. Klik tombol bayar untuk melanjutkan.', 'info');
+                    if (payBtn) payBtn.disabled = false;
+                    if (payLabel) payLabel.textContent = 'Lanjutkan Pembayaran';
+                }
+            });
+        } catch (error) {
+            showMidtransFeedback(error.message, 'error');
+            if (payBtn) payBtn.disabled = false;
+            if (payLabel) payLabel.textContent = originalText;
+        }
+    }
+</script>
+@endif
 @endsection

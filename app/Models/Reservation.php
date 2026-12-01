@@ -15,7 +15,6 @@ class Reservation extends Model
 
     protected $fillable = [
         'user_id',
-        'total_nights',
         'booking_code',
         'room_id',
         'check_in_date',
@@ -23,6 +22,11 @@ class Reservation extends Model
         'total_nights',
         'total_price',
         'status',
+        'payment_status',
+        'midtrans_order_id',
+        'snap_token',
+        'payment_type',
+        'paid_at',
         'special_requests',
     ];
 
@@ -33,6 +37,7 @@ class Reservation extends Model
             'check_out_date' => 'date',
             'total_nights' => 'integer',
             'total_price' => 'integer',
+            'paid_at' => 'datetime',
         ];
     }
 

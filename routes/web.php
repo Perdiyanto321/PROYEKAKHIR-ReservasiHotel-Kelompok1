@@ -2,14 +2,15 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\RoomTypeController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
 use App\Models\RoomType;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -21,9 +22,9 @@ Route::get('/', function () {
 Route::get('/explore', function () {
     $roomTypes = RoomType::with([
             'facilities',
-            'rooms' => fn ($q) =>$q->tersedia()->orderBy('room_number'),
+            'rooms' => fn ($q) => $q->tersedia()->orderBy('room_number'),
         ])
-        ->withCount(['rooms' => fn ($q) =>$q->tersedia()])
+        ->withCount(['rooms' => fn ($q) => $q->tersedia()])
         ->orderBy('base_price')
         ->get()
         ->each->append('cover_url');
@@ -67,6 +68,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/reservations/{reservation}/invoice', [ReservationController::class, 'invoice'])
         ->name('reservations.invoice');
 
+    // Pembayaran Midtrans Snap (Terautentikasi)
+    Route::post('/reservations/{reservation}/payment/token', [PaymentController::class, 'createToken'])
+        ->name('reservations.payment.token');
+
+    Route::post('/reservations/{reservation}/payment/sync', [PaymentController::class, 'sync'])
+        ->name('reservations.payment.sync');
+
     // 4. Master Fasilitas Kamar (Hanya Admin via Gate)
     Route::resource('facilities', FacilityController::class)
         ->only(['index', 'store', 'update', 'destroy'])
@@ -84,7 +92,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
     });
-
 });
+
+// Webhook Callback Midtrans (Wajib di luar middleware auth & dikecualikan dari CSRF)
+Route::post('/midtrans/callback', [PaymentController::class, 'callback'])
+    ->name('midtrans.callback');
 
 require __DIR__.'/auth.php';
