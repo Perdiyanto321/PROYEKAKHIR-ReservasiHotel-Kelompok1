@@ -12,6 +12,7 @@ class RoomType extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'description',
         'image',
         'base_price',
@@ -22,6 +23,47 @@ class RoomType extends Model
         'base_price' => 'decimal:2',
         'capacity' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (RoomType $roomType) {
+            if (empty($roomType->slug) && ! empty($roomType->name)) {
+                $roomType->slug = static::generateUniqueSlug($roomType->name);
+            }
+        });
+
+        static::updating(function (RoomType $roomType) {
+            if ((empty($roomType->slug) || $roomType->isDirty('name')) && ! $roomType->isDirty('slug')) {
+                $roomType->slug = static::generateUniqueSlug($roomType->name, $roomType->id);
+            }
+        });
+    }
+
+    public static function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($name) ?: 'room-type';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (static::slugExists($slug, $ignoreId)) {
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    protected static function slugExists(string $slug, ?int $ignoreId = null): bool
+    {
+        $query = method_exists(static::class, 'withTrashed')
+            ? static::withTrashed()
+            : static::query();
+
+        return $query
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists();
+    }
 
     public function rooms()
     {

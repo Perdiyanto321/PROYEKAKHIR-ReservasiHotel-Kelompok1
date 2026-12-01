@@ -49,6 +49,7 @@ class RoomTypeController extends Controller
 
         $payload = [
             'name' => $validated['name'],
+            'slug' => RoomType::generateUniqueSlug($validated['name']),
             'base_price' => $validated['base_price'],
             'capacity' => $validated['capacity'],
             'description' => $validated['description'] ?? null,
@@ -113,6 +114,9 @@ class RoomTypeController extends Controller
 
         $payload = [
             'name' => $validated['name'],
+            'slug' => ($roomType->name !== $validated['name'] || empty($roomType->slug))
+                ? RoomType::generateUniqueSlug($validated['name'], $roomType->id)
+                : $roomType->slug,
             'base_price' => $validated['base_price'],
             'capacity' => $validated['capacity'],
             'description' => $validated['description'] ?? null,
