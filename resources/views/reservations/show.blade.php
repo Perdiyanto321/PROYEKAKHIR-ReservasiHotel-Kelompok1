@@ -35,6 +35,7 @@ $steps = [
 $currentStep = $steps[$reservation->status]['step'] ?? 0;
 
 $paymentStatus = $reservation->payment_status ?? 'unpaid';
+$isPaid = $paymentStatus === 'paid';
 $paymentBadge = match ($paymentStatus) {
     'paid' => ['label' => 'Lunas (Paid)', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
     'pending' => ['label' => 'Menunggu Pembayaran', 'class' => 'bg-amber-50 text-amber-800 border-amber-200'],
@@ -301,28 +302,40 @@ $paymentBadge = match ($paymentStatus) {
                     @endif
 
                     @if($reservation->status === 'pending')
-                    <form action="{{ route('reservations.status', $reservation) }}" method="POST">
+                    <form x-ref="confirmForm" action="{{ route('reservations.status', $reservation) }}" method="POST">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="confirmed">
-                        <button type="submit"
+                        <button type="button"
+                            @click="modalAction = 'confirmed'; modalOpen = true"
                             class="px-5 py-2 rounded-lg bg-emerald-800 text-white text-xs font-semibold hover:bg-emerald-900 transition">
                             Konfirmasi Reservasi
                         </button>
                     </form>
                     @elseif($reservation->status === 'confirmed')
-                    <form action="{{ route('reservations.status', $reservation) }}" method="POST">
-                        @csrf @method('PATCH')
-                        <input type="hidden" name="status" value="checked_in">
-                        <button type="submit"
-                            class="px-5 py-2 rounded-lg bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 transition">
-                            Proses Check-In
+                        @if($isPaid)
+                        <form x-ref="checkInForm" action="{{ route('reservations.status', $reservation) }}" method="POST">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="status" value="checked_in">
+                            <button type="button"
+                                @click="modalAction = 'checked_in'; modalOpen = true"
+                                class="px-5 py-2 rounded-lg bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 transition">
+                                Proses Check-In
+                            </button>
+                        </form>
+                        @else
+                        <button type="button"
+                            disabled
+                            title="Reservasi harus berstatus Lunas (Paid) sebelum Check-In"
+                            class="px-5 py-2 rounded-lg bg-stone-200 text-stone-500 text-xs font-semibold cursor-not-allowed">
+                            Proses Check-In (Belum Lunas)
                         </button>
-                    </form>
+                        @endif
                     @elseif($reservation->status === 'checked_in')
-                    <form action="{{ route('reservations.status', $reservation) }}" method="POST">
+                    <form x-ref="checkOutForm" action="{{ route('reservations.status', $reservation) }}" method="POST">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="checked_out">
-                        <button type="submit"
+                        <button type="button"
+                            @click="modalAction = 'checked_out'; modalOpen = true"
                             class="px-5 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">
                             Proses Check-Out
                         </button>
@@ -429,7 +442,7 @@ $paymentBadge = match ($paymentStatus) {
         </div>
     </div>
 
-    <!-- Modal Konfirmasi Ringkas (Hapus / Batalkan Reservasi) -->
+    <!-- Modal Konfirmasi Seluruh Transisi Status & Aksi Destruktif -->
     <div x-show="modalOpen"
         x-cloak
         style="display: none;"
@@ -461,29 +474,54 @@ $paymentBadge = match ($paymentStatus) {
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-start gap-3.5">
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
-                            :class="modalAction === 'delete'
-                                ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                : 'bg-amber-50 border-amber-200 text-amber-800'">
+                            :class="{
+                                'bg-rose-50 border-rose-200 text-rose-700': modalAction === 'delete' || modalAction === 'cancel_guest' || modalAction === 'cancel_staff',
+                                'bg-emerald-50 border-emerald-200 text-emerald-800': modalAction === 'confirmed',
+                                'bg-amber-50 border-amber-200 text-amber-800': modalAction === 'checked_in' || modalAction === 'checked_out'
+                            }">
                             <svg x-show="modalAction === 'delete'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
-                            <svg x-show="modalAction !== 'delete'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <svg x-show="modalAction === 'confirmed' || modalAction === 'checked_in' || modalAction === 'checked_out'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <svg x-show="modalAction === 'cancel_guest' || modalAction === 'cancel_staff'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                         </div>
 
                         <div>
                             <h3 class="font-editorial text-xl text-stone-900 leading-snug"
-                                x-text="modalAction === 'delete' ? 'Hapus Permanen Reservasi?' : 'Batalkan Reservasi?'"></h3>
+                                x-text="{
+                                    delete: 'Hapus Permanen Reservasi?',
+                                    cancel_guest: 'Batalkan Reservasi?',
+                                    cancel_staff: 'Batalkan Reservasi?',
+                                    confirmed: 'Konfirmasi Reservasi?',
+                                    checked_in: 'Proses Check-In Tamu?',
+                                    checked_out: 'Proses Check-Out Tamu?'
+                                }[modalAction] || 'Konfirmasi Tindakan'"></h3>
 
                             <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction === 'delete'">
                                 Data reservasi <span class="font-mono font-semibold text-stone-900">{{ $reservation->booking_code }}</span>
                                 atas nama <span class="font-semibold text-stone-900">{{ $reservation->user->name }}</span> akan dihapus permanen.
                             </p>
 
-                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction !== 'delete'">
+                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction === 'cancel_guest' || modalAction === 'cancel_staff'">
                                 Reservasi <span class="font-mono font-semibold text-stone-900">{{ $reservation->booking_code }}</span>
                                 (Unit {{ $room->room_number }}) akan dibatalkan dan kamar kembali tersedia.
+                            </p>
+
+                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction === 'confirmed'">
+                                Status reservasi <span class="font-mono font-semibold text-stone-900">{{ $reservation->booking_code }}</span>
+                                atas nama <span class="font-semibold text-stone-900">{{ $reservation->user->name }}</span> akan diubah menjadi <strong>Confirmed</strong>.
+                            </p>
+
+                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction === 'checked_in'">
+                                Tamu <span class="font-semibold text-stone-900">{{ $reservation->user->name }}</span> akan dicatat <strong>Checked-In</strong> ke Unit Kamar <strong>{{ $room->room_number }}</strong> dan status kamar berubah menjadi <em>Terisi</em>.
+                            </p>
+
+                            <p class="mt-2.5 text-xs text-stone-600 leading-relaxed" x-show="modalAction === 'checked_out'">
+                                Reservasi <span class="font-mono font-semibold text-stone-900">{{ $reservation->booking_code }}</span> akan diselesaikan (<strong>Checked-Out</strong>) dan Unit Kamar <strong>{{ $room->room_number }}</strong> kembali tersedia.
                             </p>
                         </div>
                     </div>
@@ -509,12 +547,25 @@ $paymentBadge = match ($paymentStatus) {
                         if (modalAction === 'delete') $refs.deleteForm.submit();
                         if (modalAction === 'cancel_guest') $refs.cancelGuestForm.submit();
                         if (modalAction === 'cancel_staff') $refs.cancelStaffForm.submit();
+                        if (modalAction === 'confirmed') $refs.confirmForm.submit();
+                        if (modalAction === 'checked_in') $refs.checkInForm.submit();
+                        if (modalAction === 'checked_out') $refs.checkOutForm.submit();
                     "
                     class="px-4 py-2 rounded-lg text-xs font-semibold text-white transition"
-                    :class="modalAction === 'delete'
-                        ? 'bg-rose-700 hover:bg-rose-800'
-                        : 'bg-amber-800 hover:bg-amber-900'"
-                    x-text="modalAction === 'delete' ? 'Ya, Hapus' : 'Ya, Batalkan'">
+                    :class="{
+                        'bg-rose-700 hover:bg-rose-800': modalAction === 'delete' || modalAction === 'cancel_guest' || modalAction === 'cancel_staff',
+                        'bg-emerald-800 hover:bg-emerald-900': modalAction === 'confirmed',
+                        'bg-amber-800 hover:bg-amber-900': modalAction === 'checked_in',
+                        'bg-stone-900 hover:bg-stone-800': modalAction === 'checked_out'
+                    }"
+                    x-text="{
+                        delete: 'Ya, Hapus',
+                        cancel_guest: 'Ya, Batalkan',
+                        cancel_staff: 'Ya, Batalkan',
+                        confirmed: 'Ya, Konfirmasi',
+                        checked_in: 'Ya, Check-In',
+                        checked_out: 'Ya, Check-Out'
+                    }[modalAction] || 'Ya, Lanjutkan'">
                 </button>
             </div>
         </div>

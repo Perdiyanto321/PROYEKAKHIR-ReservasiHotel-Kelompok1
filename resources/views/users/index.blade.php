@@ -5,6 +5,12 @@
 @section('content')
 @php
     $extractRole = function ($user) {
+        if (method_exists($user, 'getRoleNames')) {
+            $spatieRole = $user->roles->first()?->name ?? $user->getRoleNames()->first();
+            if ($spatieRole) {
+                return strtolower(trim((string) $spatieRole));
+            }
+        }
         $raw = $user->role ?? null;
         if (is_object($raw)) {
             return strtolower(trim((string) ($raw->slug ?? $raw->name ?? '')));
@@ -12,7 +18,7 @@
         return strtolower(trim((string) $raw));
     };
 
-    $allUsersSnapshot = \App\Models\User::all();
+    $allUsersSnapshot = \App\Models\User::with('roles:id,name')->get();
     $totalCount = $totalUsers ?? ($counts['all'] ?? $allUsersSnapshot->count());
     $adminCount = $adminUsers ?? ($counts['admin'] ?? $allUsersSnapshot->filter(fn ($u) => $extractRole($u) === 'admin')->count());
     $resepsionisCount = $resepsionisUsers ?? ($counts['resepsionis'] ?? $allUsersSnapshot->filter(fn ($u) => $extractRole($u) === 'resepsionis')->count());
@@ -22,7 +28,7 @@
     $tamuPct = $totalCount > 0 ? round(($tamuCount / $totalCount) * 100) : 0;
 
     $activeRole = request('role');
-    $searchQuery = request('search', request('q'));
+    $searchQuery = request('search', request('q', request('cari')));
 
     // Deteksi otomatis nama route & HTTP method untuk update role agar kompatibel dengan routes/web.php
     $roleRouteName = collect(['users.update-role', 'users.updateRole', 'users.role', 'users.update'])
@@ -34,7 +40,8 @@
         ? collect($roleRouteObj->methods())->first(fn ($m) => in_array($m, ['PATCH', 'PUT', 'POST']))
         : 'PATCH';
 
-    $canCreateStaff = \Illuminate\Support\Facades\Route::has('users.store');
+    $isCurrentUserAdmin = auth()->user()?->hasRole('admin') ?? false;
+    $canCreateStaff = $isCurrentUserAdmin && \Illuminate\Support\Facades\Route::has('users.store');
 @endphp
 
 <div
@@ -227,6 +234,7 @@
 
                             $updateUrl = $roleRouteName ? route($roleRouteName, $user) : '#';
                             $isSelf = auth()->id() === $user->id;
+                            $isAdminAccount = $roleValue === 'admin';
                         @endphp
                         <tr class="hover:bg-stone-50/70 transition">
                             <!-- Kolom Pengguna -->
@@ -264,10 +272,18 @@
                                 {{ $user->created_at?->format('d M Y') ?? '—' }}
                             </td>
 
-                            <!-- Kolom Ubah Role (Trigger Modal Konfirmasi) -->
+                            <!-- Kolom Ubah Role (Proteksi Sesama Admin & Batas Maksimal Resepsionis) -->
                             <td class="py-4 px-6 text-right">
                                 @if ($isSelf)
                                     <span class="text-[11px] text-stone-400 italic">Akun sedang aktif</span>
+                                @elseif ($isAdminAccount)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200 text-[11px] font-medium text-stone-500">
+                                        <svg class="w-3 h-3 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                            <path d="M7 11V7a5 5 0 0110 0v4" />
+                                        </svg>
+                                        <span>Admin Terproteksi</span>
+                                    </span>
                                 @elseif ($roleRouteName)
                                     <form
                                         action="{{ $updateUrl }}"
@@ -285,9 +301,8 @@
                                             aria-label="Pilih role baru untuk {{ $user->name }}"
                                             class="rounded-xl border-stone-300 text-xs font-medium text-stone-800 py-1.5 pl-3 pr-8 focus:border-amber-800 focus:ring-amber-800"
                                         >
-                                            <option value="resepsionis" @selected($roleValue === 'resepsionis' || $roleValue === '')>Resepsionis</option>
-                                            <option value="admin" @selected($roleValue === 'admin')>Admin</option>
-                                            <option value="tamu" @selected($roleValue === 'tamu')>Tamu</option>
+                                            <option value="resepsionis" @selected($roleValue === 'resepsionis')>Resepsionis</option>
+                                            <option value="tamu" @selected($roleValue === 'tamu' || $roleValue === '')>Tamu</option>
                                         </select>
 
                                         <button
@@ -509,7 +524,9 @@
                             class="w-full rounded-xl border-stone-300 text-xs font-medium text-stone-800 focus:border-amber-800 focus:ring-amber-800"
                         >
                             <option value="resepsionis" @selected(old('role') === 'resepsionis')>Resepsionis</option>
-                            <option value="admin" @selected(old('role') === 'admin')>Admin</option>
+                            @if ($isCurrentUserAdmin)
+                                <option value="admin" @selected(old('role') === 'admin')>Admin</option>
+                            @endif
                         </select>
                     </div>
 

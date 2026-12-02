@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ReservationController extends Controller
 {
@@ -110,8 +111,8 @@ class ReservationController extends Controller
             $selectedRoomId = $rooms->first()?->id;
         }
 
-        $guests = in_array(Auth::user()->role ?? '', ['admin', 'resepsionis'])
-            ? User::orderBy('name')->get(['id', 'name', 'email', 'role'])
+        $guests = Auth::user()->hasAnyRole(['admin', 'resepsionis'])
+            ? User::orderBy('name')->get(['id', 'name', 'email'])
             : collect();
 
         return view('reservations.create', [
@@ -137,59 +138,70 @@ class ReservationController extends Controller
             'check_out_date.after' => 'Tanggal check-out harus minimal 1 hari setelah tanggal check-in.',
         ]);
 
-        // Cek bentrok jadwal kamar pada rentang tanggal yang dipilih
-        $isConflict = Reservation::where('room_id', $validated['room_id'])
-            ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
-            ->where(function ($query) use ($validated) {
-                $query->where('check_in_date', '<', $validated['check_out_date'])
-                    ->where('check_out_date', '>', $validated['check_in_date']);
-            })
-            ->exists();
+        try {
+            $reservation = DB::transaction(function () use ($validated) {
+                // Kunci baris kamar agar transaksi bersamaan mengantre dan mencegah double-booking
+                $room = Room::with('roomType')
+                    ->whereKey($validated['room_id'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        if ($isConflict) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'room_id' => 'Unit kamar ini sudah dipesan pada rentang tanggal tersebut. Silakan pilih tanggal atau kamar lain.',
-                ]);
+                // Cek bentrok jadwal kamar dengan penguncian baris aktif
+                $isConflict = Reservation::where('room_id', $room->id)
+                    ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
+                    ->where(function ($query) use ($validated) {
+                        $query->where('check_in_date', '<', $validated['check_out_date'])
+                            ->where('check_out_date', '>', $validated['check_in_date']);
+                    })
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($isConflict) {
+                    throw ValidationException::withMessages([
+                        'room_id' => 'Unit kamar ini baru saja dipesan pada rentang tanggal tersebut. Silakan pilih tanggal atau kamar lain.',
+                    ]);
+                }
+
+                $nights = Carbon::parse($validated['check_in_date'])
+                    ->diffInDays(Carbon::parse($validated['check_out_date']));
+                $totalPrice = $nights * ($room->roomType->base_price ?? 0);
+
+                $isStaff = Auth::user()->hasAnyRole(['admin', 'resepsionis']);
+                $userId = $isStaff && !empty($validated['user_id'])
+                    ? $validated['user_id']
+                    : Auth::id();
+
+                $data = [
+                    'user_id' => $userId,
+                    'room_id' => $room->id,
+                    'check_in_date' => $validated['check_in_date'],
+                    'check_out_date' => $validated['check_out_date'],
+                    'status' => $isStaff ? 'confirmed' : 'pending',
+                ];
+
+                if (Schema::hasColumn('reservations', 'total_nights')) {
+                    $data['total_nights'] = $nights;
+                }
+
+                if (Schema::hasColumn('reservations', 'total_price')) {
+                    $data['total_price'] = $totalPrice;
+                }
+
+                if (Schema::hasColumn('reservations', 'booking_code')) {
+                    $data['booking_code'] = 'RSV-' . strtoupper(Str::random(6));
+                }
+
+                if (Schema::hasColumn('reservations', 'notes')) {
+                    $data['notes'] = $validated['notes'] ?? null;
+                } elseif (Schema::hasColumn('reservations', 'special_requests')) {
+                    $data['special_requests'] = $validated['notes'] ?? null;
+                }
+
+                return Reservation::create($data);
+            });
+        } catch (ValidationException $e) {
+            return back()->withInput()->withErrors($e->errors());
         }
-
-        $room = Room::with('roomType')->findOrFail($validated['room_id']);
-        $nights = Carbon::parse($validated['check_in_date'])
-            ->diffInDays(Carbon::parse($validated['check_out_date']));
-        $totalPrice = $nights * ($room->roomType->base_price ?? 0);
-
-        $userId = in_array(Auth::user()->role ?? '', ['admin', 'resepsionis']) && !empty($validated['user_id'])
-            ? $validated['user_id']
-            : Auth::id();
-
-        $data = [
-            'user_id' => $userId,
-            'room_id' => $room->id,
-            'check_in_date' => $validated['check_in_date'],
-            'check_out_date' => $validated['check_out_date'],
-            'status' => in_array(Auth::user()->role ?? '', ['admin', 'resepsionis']) ? 'confirmed' : 'pending',
-        ];
-
-        if (Schema::hasColumn('reservations', 'total_nights')) {
-            $data['total_nights'] = $nights;
-        }
-
-        if (Schema::hasColumn('reservations', 'total_price')) {
-            $data['total_price'] = $totalPrice;
-        }
-
-        if (Schema::hasColumn('reservations', 'booking_code')) {
-            $data['booking_code'] = 'RSV-' . strtoupper(Str::random(6));
-        }
-
-        if (Schema::hasColumn('reservations', 'notes')) {
-            $data['notes'] = $validated['notes'] ?? null;
-        } elseif (Schema::hasColumn('reservations', 'special_requests')) {
-            $data['special_requests'] = $validated['notes'] ?? null;
-        }
-
-        $reservation = Reservation::create($data);
 
         return redirect()
             ->route('reservations.show', $reservation)
@@ -203,6 +215,7 @@ class ReservationController extends Controller
 
         return view('reservations.show', compact('reservation'));
     }
+
     public function invoice(Reservation $reservation)
     {
         Gate::authorize('view', $reservation);
@@ -320,6 +333,13 @@ class ReservationController extends Controller
         $data = $request->validate([
             'status' => ['required', 'in:confirmed,checked_in,checked_out,cancelled'],
         ]);
+
+        // Validasi pembayaran: reservasi yang belum lunas tidak dapat diubah ke checked_in
+        if ($data['status'] === 'checked_in' && Schema::hasColumn('reservations', 'payment_status')) {
+            if (($reservation->payment_status ?? 'unpaid') !== 'paid') {
+                return back()->with('error', 'Proses Check-In ditolak: Pembayaran reservasi ' . $reservation->booking_code . ' belum berstatus Lunas (Paid).');
+            }
+        }
 
         DB::transaction(function () use ($reservation, $data) {
             $reservation->update(['status' => $data['status']]);
