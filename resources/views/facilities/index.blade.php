@@ -62,6 +62,12 @@
                    placeholder="Nama fasilitas, mis. Rain Shower"
                    class="w-full rounded-lg border-stone-300 text-sm focus:border-amber-800 focus:ring-amber-800">
         </div>
+        <div class="sm:w-60">
+            <label for="facility-price" class="sr-only">Biaya tambahan per malam</label>
+            <input id="facility-price" type="number" name="additional_price" value="{{ old('additional_price', 0) }}" min="0" step="1000"
+                   placeholder="Biaya tambahan / malam (Rp)"
+                   class="w-full rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
+        </div>
         <button type="submit"
                 class="group inline-flex items-center justify-center gap-3 pl-2 pr-4 py-1.5 rounded-xl bg-[#181512] border border-stone-800 text-amber-50 text-xs font-semibold tracking-wide shadow-[0_2px_10px_-2px_rgba(24,21,18,0.28)] hover:bg-stone-900 hover:border-amber-700/60 transition-all duration-200 shrink-0">
             <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center group-hover:bg-amber-500/25 group-hover:text-amber-200 transition-colors">
@@ -109,6 +115,7 @@
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-left text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                         <th class="px-5 py-3 w-12">No</th>
                         <th class="px-5 py-3">Nama Fasilitas</th>
+                        <th class="px-5 py-3">Biaya Tambahan / Malam</th>
                         <th class="px-5 py-3">Dipakai Tipe Kamar</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
@@ -125,9 +132,20 @@
                                     @csrf @method('PUT')
                                     <input type="text" name="name" value="{{ $facility->name }}" maxlength="100" required
                                            class="w-full max-w-xs rounded-lg border-stone-300 text-sm focus:border-amber-800 focus:ring-amber-800">
+                                    <input type="number" name="additional_price" value="{{ (int) $facility->additional_price }}" min="0" step="1000"
+                                           title="Biaya tambahan per malam (Rp)"
+                                           class="w-36 rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
                                     <button type="submit" class="px-3 py-2 rounded-lg bg-[#181512] text-amber-50 text-xs font-semibold hover:bg-stone-900 transition">Simpan</button>
                                     <button type="button" @click="editing = false" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">Batal</button>
                                 </form>
+                            </td>
+
+                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap">
+                                @if((float) $facility->additional_price > 0)
+                                    <span class="font-semibold text-stone-900">+Rp {{ number_format($facility->additional_price, 0, ',', '.') }}</span>
+                                @else
+                                    <span class="text-xs text-stone-400">Termasuk (gratis)</span>
+                                @endif
                             </td>
 
                             <td class="px-5 py-3.5">

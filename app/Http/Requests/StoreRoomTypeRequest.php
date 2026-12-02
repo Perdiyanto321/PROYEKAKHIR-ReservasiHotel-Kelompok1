@@ -27,7 +27,7 @@ class StoreRoomTypeRequest extends FormRequest
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'slug' => ['required', 'string', 'max:120', 'unique:room_types,slug'],
             'base_price' => ['required', 'integer', 'min:50000'],
-            'capacity' => ['required', 'integer', 'between:1,10'],
+            'capacity' => ['required', 'integer', 'between:1,5'],
             'description' => ['nullable', 'string', 'max:1000'],
             'image_url' => ['nullable', 'url', 'max:500'],
             'facilities' => ['nullable', 'array'],

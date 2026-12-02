@@ -45,6 +45,8 @@ const normalizedSuites = computed(() =>
                 type.description ||
                 'Kamar berdesain hangat dengan pencahayaan alami, perlengkapan tidur premium, dan kenyamanan modern khas Svara Hotel.',
             base_price: Number(type.base_price || 0),
+            facilities_total: Number(type.facilities_total || 0),
+            rate: Number(type.nightly_rate ?? type.base_price ?? 0),
             capacity: Number(type.capacity || 2),
             cover_url: type.cover_url || fallbackImg,
             available_count: availableCount,
@@ -64,7 +66,7 @@ const heroImage = computed(() => {
     if (normalizedSuites.value.length === 0) {
         return 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80';
     }
-    const highest = [...normalizedSuites.value].sort((a, b) => b.base_price - a.base_price)[0];
+    const highest = [...normalizedSuites.value].sort((a, b) => b.rate - a.rate)[0];
     return highest.cover_url;
 });
 
@@ -104,9 +106,9 @@ const filteredSuites = computed(() => {
     }
 
     if (sortBy.value === 'price_asc') {
-        list.sort((a, b) => a.base_price - b.base_price);
+        list.sort((a, b) => a.rate - b.rate);
     } else if (sortBy.value === 'price_desc') {
-        list.sort((a, b) => b.base_price - a.base_price);
+        list.sort((a, b) => b.rate - a.rate);
     } else if (sortBy.value === 'capacity_desc') {
         list.sort((a, b) => b.capacity - a.capacity);
     }
@@ -403,7 +405,7 @@ const resetFilters = () => {
                             <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
                                 <h3 class="font-editorial text-2xl text-amber-50 leading-tight">{{ suite.name }}</h3>
                                 <div class="text-right shrink-0 tabular-nums">
-                                    <p class="text-sm font-bold text-white">{{ formatRupiah(suite.base_price) }}</p>
+                                    <p class="text-sm font-bold text-white">{{ formatRupiah(suite.rate) }}</p>
                                     <p class="text-[10px] text-stone-300">/ malam</p>
                                 </div>
                             </div>
@@ -432,7 +434,7 @@ const resetFilters = () => {
 
                             <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs tabular-nums">
                                 <span class="text-stone-500">Estimasi {{ totalNights }} malam</span>
-                                <span class="font-bold text-stone-900">{{ formatRupiah(suite.base_price * totalNights) }}</span>
+                                <span class="font-bold text-stone-900">{{ formatRupiah(suite.rate * totalNights) }}</span>
                             </div>
                         </div>
                     </div>
@@ -558,7 +560,7 @@ const resetFilters = () => {
                                 </h3>
                             </div>
                             <div class="text-right tabular-nums">
-                                <p class="text-xl font-bold text-white">{{ formatRupiah(selectedSuite.base_price) }}</p>
+                                <p class="text-xl font-bold text-white">{{ formatRupiah(selectedSuite.rate) }}</p>
                                 <p class="text-[11px] text-stone-300">per malam (termasuk pajak)</p>
                             </div>
                         </div>
@@ -610,8 +612,8 @@ const resetFilters = () => {
 
                             <div class="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
                                 <div class="tabular-nums">
-                                    <p class="text-[11px] text-stone-500">{{ formatRupiah(selectedSuite.base_price) }} &times; {{ totalNights }} malam</p>
-                                    <p class="text-xl font-bold text-amber-900">{{ formatRupiah(selectedSuite.base_price * totalNights) }}</p>
+                                    <p class="text-[11px] text-stone-500">{{ formatRupiah(selectedSuite.rate) }} &times; {{ totalNights }} malam</p>
+                                    <p class="text-xl font-bold text-amber-900">{{ formatRupiah(selectedSuite.rate * totalNights) }}</p>
                                 </div>
 
                                 <div class="flex items-center gap-2.5">

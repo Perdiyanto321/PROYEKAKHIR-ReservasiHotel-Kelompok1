@@ -10,7 +10,11 @@ class Facility extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'icon'];
+    protected $fillable = ['name', 'icon', 'additional_price'];
+
+    protected $casts = [
+        'additional_price' => 'decimal:2',
+    ];
 
     public function roomTypes(): BelongsToMany
     {

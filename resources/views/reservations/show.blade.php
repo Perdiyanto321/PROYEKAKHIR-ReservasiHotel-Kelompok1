@@ -162,7 +162,7 @@ $paymentBadge = match ($paymentStatus) {
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-3">Rincian Biaya Menginap</p>
                     <div class="space-y-2.5 text-sm">
                         <div class="flex items-center justify-between text-stone-600 tabular-nums">
-                            <span>Rp {{ number_format($roomType->base_price, 0, ',', '.') }} &times; {{ $reservation->total_nights }} malam ({{ $roomType->name }})</span>
+                            <span>Rp {{ number_format($reservation->total_nights > 0 ? $reservation->total_price / $reservation->total_nights : $roomType->nightly_rate, 0, ',', '.') }} &times; {{ $reservation->total_nights }} malam ({{ $roomType->name }})</span>
                             <span class="font-medium text-stone-900">Rp {{ number_format($reservation->total_price, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex items-center justify-between text-stone-500 text-xs">
@@ -355,7 +355,7 @@ $paymentBadge = match ($paymentStatus) {
                         <h3 class="font-editorial text-2xl text-amber-50 leading-tight mt-0.5">{{ $roomType->name }}</h3>
                     </div>
                     <div class="text-right tabular-nums">
-                        <p class="text-sm font-bold text-white">Rp {{ number_format($roomType->base_price, 0, ',', '.') }}</p>
+                        <p class="text-sm font-bold text-white">Rp {{ number_format($roomType->nightly_rate, 0, ',', '.') }}</p>
                         <p class="text-[10px] text-stone-300">per malam</p>
                     </div>
                 </div>

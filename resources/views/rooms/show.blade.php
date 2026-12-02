@@ -199,7 +199,7 @@
                     <h3 class="font-editorial text-2xl text-amber-50 leading-tight mt-0.5">{{ $roomType->name }}</h3>
                 </div>
                 <div class="text-right tabular-nums">
-                    <p class="text-sm font-bold text-white">Rp {{ number_format($roomType->base_price, 0, ',', '.') }}</p>
+                    <p class="text-sm font-bold text-white">Rp {{ number_format($roomType->nightly_rate, 0, ',', '.') }}</p>
                     <p class="text-[10px] text-stone-300">/ malam</p>
                 </div>
             </div>
@@ -209,6 +209,25 @@
             <div class="flex items-center justify-between text-xs pb-3.5 border-b border-stone-100">
                 <span class="text-stone-500">Kapasitas Maksimal</span>
                 <span class="font-semibold text-stone-900">{{ $roomType->capacity }} Tamu</span>
+            </div>
+
+            @php $feeFacilities = $roomType->facilities->filter(fn ($f) => (float) $f->additional_price > 0); @endphp
+            <div class="pb-3.5 border-b border-stone-100 space-y-1.5 text-xs tabular-nums">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">Rincian Tarif / Malam</p>
+                <div class="flex items-center justify-between text-stone-600">
+                    <span>Tarif dasar ({{ $roomType->name }})</span>
+                    <span class="font-medium text-stone-900">Rp {{ number_format($roomType->base_price, 0, ',', '.') }}</span>
+                </div>
+                @foreach($feeFacilities as $facility)
+                    <div class="flex items-center justify-between text-stone-600">
+                        <span>+ {{ $facility->name }}</span>
+                        <span class="font-medium text-stone-900">Rp {{ number_format($facility->additional_price, 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+                <div class="pt-2 border-t border-stone-200 flex items-center justify-between">
+                    <span class="font-semibold text-stone-800">Tarif per malam</span>
+                    <span class="font-bold text-amber-900">Rp {{ number_format($roomType->nightly_rate, 0, ',', '.') }}</span>
+                </div>
             </div>
 
             @if($roomType->description)

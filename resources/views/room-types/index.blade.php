@@ -115,8 +115,11 @@
                         <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
                             <h3 class="font-editorial text-2xl text-amber-50 leading-tight">{{ $type->name }}</h3>
                             <div class="text-right shrink-0 tabular-nums">
-                                <p class="text-sm font-bold text-white">Rp {{ number_format($type->base_price, 0, ',', '.') }}</p>
+                                <p class="text-sm font-bold text-white">Rp {{ number_format($type->nightly_rate, 0, ',', '.') }}</p>
                                 <p class="text-[10px] text-stone-300">/ malam</p>
+                                @if($type->facilities_total > 0)
+                                    <p class="text-[10px] text-stone-400">Dasar {{ number_format($type->base_price, 0, ',', '.') }} + Fasilitas {{ number_format($type->facilities_total, 0, ',', '.') }}</p>
+                                @endif
                             </div>
                         </div>
                     </div>

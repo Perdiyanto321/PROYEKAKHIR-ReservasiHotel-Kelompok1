@@ -26,7 +26,7 @@ class StoreRoomRequest extends FormRequest
             'room_type_id' => ['required', 'integer', 'exists:room_types,id'],
             'room_number' => ['required', 'string', 'max:10', 'unique:rooms,room_number'],
             'floor' => ['required', 'integer', 'between:1,50'],
-            'status' => ['required', 'in:tersedia,terisi,maintenance'],
+            'status' => ['nullable', 'in:tersedia,maintenance'],
             'notes' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -37,7 +37,7 @@ class StoreRoomRequest extends FormRequest
             'required' => ':attribute wajib diisi.',
             'room_number.unique' => 'Nomor kamar :input sudah terdaftar.',
             'room_type_id.exists' => 'Tipe kamar tidak valid.',
-            'status.in' => 'Status kamar harus tersedia, terisi, atau maintenance.',
+            'status.in' => 'Status kamar hanya boleh tersedia atau maintenance.',
         ];
     }
 

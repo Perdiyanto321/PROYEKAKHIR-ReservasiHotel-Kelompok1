@@ -154,10 +154,10 @@ class ReservationController extends Controller
                 ]);
         }
 
-        $room = Room::with('roomType')->findOrFail($validated['room_id']);
+        $room = Room::with('roomType.facilities')->findOrFail($validated['room_id']);
         $nights = Carbon::parse($validated['check_in_date'])
             ->diffInDays(Carbon::parse($validated['check_out_date']));
-        $totalPrice = $nights * ($room->roomType->base_price ?? 0);
+        $totalPrice = (int) round($nights * $room->nightly_rate);
 
         $userId = in_array(Auth::user()->role ?? '', ['admin', 'resepsionis']) && !empty($validated['user_id'])
             ? $validated['user_id']
@@ -277,10 +277,10 @@ class ReservationController extends Controller
                 ]);
         }
 
-        $room = Room::with('roomType')->findOrFail($validated['room_id']);
+        $room = Room::with('roomType.facilities')->findOrFail($validated['room_id']);
         $nights = Carbon::parse($validated['check_in_date'])
             ->diffInDays(Carbon::parse($validated['check_out_date']));
-        $totalPrice = $nights * ($room->roomType->base_price ?? 0);
+        $totalPrice = (int) round($nights * $room->nightly_rate);
 
         $data = [
             'room_id' => $room->id,

@@ -24,7 +24,7 @@ class RoomController extends Controller
         ];
 
         $rooms = Room::with([
-                'roomType',
+                'roomType.facilities',
                 'reservations' => fn ($q) => $q
                     ->whereIn('status', ['checked_in', 'confirmed'])
                     ->with('user')
@@ -38,7 +38,7 @@ class RoomController extends Controller
             ->orderBy('room_number')
             ->get();
 
-        $roomTypes = RoomType::orderBy('base_price')->get();
+        $roomTypes = RoomType::with('facilities')->orderBy('base_price')->get();
         $floors = Room::select('floor')->distinct()->orderBy('floor')->pluck('floor');
 
         return view('rooms.index', compact('rooms', 'statusCounts', 'roomTypes', 'floors'));
@@ -46,7 +46,7 @@ class RoomController extends Controller
 
     public function create()
     {
-        $roomTypes = RoomType::orderBy('base_price')->get();
+        $roomTypes = RoomType::with('facilities')->orderBy('base_price')->get();
 
         return view('rooms.create', compact('roomTypes'));
     }
@@ -57,15 +57,18 @@ class RoomController extends Controller
             'room_number' => ['required', 'string', 'max:20', 'unique:rooms,room_number'],
             'room_type_id' => ['required', 'exists:room_types,id'],
             'floor' => ['required', 'integer', 'min:1', 'max:99'],
-            'status' => ['required', 'in:tersedia,terisi,maintenance'],
+            // Unit baru tidak boleh langsung "terisi"; status itu diatur otomatis saat check-in.
+            'status' => ['nullable', 'in:tersedia,maintenance'],
             'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'status.in' => 'Status unit kamar hanya boleh Tersedia atau Maintenance.',
         ]);
 
         $payload = [
             'room_number' => $validated['room_number'],
             'room_type_id' => $validated['room_type_id'],
             'floor' => $validated['floor'],
-            'status' => $validated['status'],
+            'status' => $validated['status'] ?? 'tersedia',
         ];
 
         if (Schema::hasColumn('rooms', 'notes')) {
@@ -96,7 +99,7 @@ class RoomController extends Controller
 
     public function edit(Room $room)
     {
-        $roomTypes = RoomType::orderBy('base_price')->get();
+        $roomTypes = RoomType::with('facilities')->orderBy('base_price')->get();
 
         return view('rooms.edit', compact('room', 'roomTypes'));
     }
@@ -107,15 +110,18 @@ class RoomController extends Controller
             'room_number' => ['required', 'string', 'max:20', Rule::unique('rooms', 'room_number')->ignore($room->id)],
             'room_type_id' => ['required', 'exists:room_types,id'],
             'floor' => ['required', 'integer', 'min:1', 'max:99'],
-            'status' => ['required', 'in:tersedia,terisi,maintenance'],
+            // Jika kosong (mis. unit sedang in-house), status lama dipertahankan.
+            'status' => ['nullable', 'in:tersedia,maintenance'],
             'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'status.in' => 'Status unit kamar hanya boleh Tersedia atau Maintenance.',
         ]);
 
         $payload = [
             'room_number' => $validated['room_number'],
             'room_type_id' => $validated['room_type_id'],
             'floor' => $validated['floor'],
-            'status' => $validated['status'],
+            'status' => $validated['status'] ?? $room->status,
         ];
 
         if (Schema::hasColumn('rooms', 'notes')) {

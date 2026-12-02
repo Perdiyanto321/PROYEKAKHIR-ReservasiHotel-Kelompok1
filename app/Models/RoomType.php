@@ -75,6 +75,22 @@ class RoomType extends Model
         return $this->belongsToMany(Facility::class);
     }
 
+    /**
+     * Total biaya tambahan per malam dari semua fasilitas tipe kamar ini.
+     */
+    public function getFacilitiesTotalAttribute(): float
+    {
+        return (float) $this->facilities->sum(fn ($facility) => (float) $facility->additional_price);
+    }
+
+    /**
+     * Tarif per malam = tarif dasar + total biaya fasilitas.
+     */
+    public function getNightlyRateAttribute(): float
+    {
+        return (float) $this->base_price + $this->facilities_total;
+    }
+
     public function getCoverUrlAttribute(): string
     {
         $raw = $this->image ?? $this->image_url ?? null;

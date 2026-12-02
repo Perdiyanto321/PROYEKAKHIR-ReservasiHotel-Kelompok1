@@ -36,13 +36,18 @@ class FacilityController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100', 'unique:facilities,name'],
+            'additional_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
         ], [
             'name.unique' => 'Fasilitas dengan nama tersebut sudah ada.',
         ], [
             'name' => 'nama fasilitas',
+            'additional_price' => 'biaya tambahan',
         ]);
 
-        $facility = Facility::create(['name' => trim($validated['name'])]);
+        $facility = Facility::create([
+            'name' => trim($validated['name']),
+            'additional_price' => $validated['additional_price'] ?? 0,
+        ]);
 
         return redirect()->route('facilities.index')
             ->with('success', 'Fasilitas "' . $facility->name . '" berhasil ditambahkan.');
@@ -55,16 +60,21 @@ class FacilityController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100', Rule::unique('facilities', 'name')->ignore($facility->id)],
+            'additional_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
         ], [
             'name.unique' => 'Fasilitas dengan nama tersebut sudah ada.',
         ], [
             'name' => 'nama fasilitas',
+            'additional_price' => 'biaya tambahan',
         ]);
 
-        $facility->update(['name' => trim($validated['name'])]);
+        $facility->update([
+            'name' => trim($validated['name']),
+            'additional_price' => $validated['additional_price'] ?? $facility->additional_price,
+        ]);
 
         return redirect()->route('facilities.index')
-            ->with('success', 'Nama fasilitas berhasil diperbarui menjadi "' . $facility->name . '".');
+            ->with('success', 'Fasilitas berhasil diperbarui menjadi "' . $facility->name . '".');
     }
 
     /**

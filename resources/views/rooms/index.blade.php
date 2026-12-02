@@ -258,8 +258,11 @@
                                             <h4 class="text-sm font-bold text-stone-900 tracking-tight truncate" title="{{ $room->roomType->name }}">
                                                 {{ $room->roomType->name }}
                                             </h4>
-                                            <p class="text-xs font-bold text-stone-900 tabular-nums shrink-0">
-                                                Rp {{ number_format($room->roomType->base_price, 0, ',', '.') }}<span class="text-[11px] font-normal text-stone-400">/mlm</span>
+                                            <p class="text-xs font-bold text-stone-900 tabular-nums shrink-0 text-right">
+                                                Rp {{ number_format($room->roomType->nightly_rate, 0, ',', '.') }}<span class="text-[11px] font-normal text-stone-400">/mlm</span>
+                                            @if($room->roomType->facilities_total > 0)
+                                                <span class="block text-[10px] font-normal text-stone-400 mt-0.5">Dasar Rp {{ number_format($room->roomType->base_price, 0, ',', '.') }} + Fasilitas Rp {{ number_format($room->roomType->facilities_total, 0, ',', '.') }}</span>
+                                            @endif
                                             </p>
                                         </div>
 
@@ -384,7 +387,10 @@
                                 <td class="px-5 py-3.5 text-stone-600 tabular-nums whitespace-nowrap">Lantai {{ $room->floor }}</td>
                                 <td class="px-5 py-3.5 font-medium text-stone-900 whitespace-nowrap">{{ $room->roomType->name }}</td>
                                 <td class="px-5 py-3.5 font-semibold text-stone-900 tabular-nums whitespace-nowrap">
-                                    Rp {{ number_format($room->roomType->base_price, 0, ',', '.') }}
+                                    Rp {{ number_format($room->roomType->nightly_rate, 0, ',', '.') }}
+                                    @if($room->roomType->facilities_total > 0)
+                                        <span class="block text-[11px] font-normal text-stone-400">Dasar Rp {{ number_format($room->roomType->base_price, 0, ',', '.') }} + Fasilitas Rp {{ number_format($room->roomType->facilities_total, 0, ',', '.') }}</span>
+                                    @endif
                                 </td>
                                 <td class="px-5 py-3.5 whitespace-nowrap">
                                     @if($activeGuest)

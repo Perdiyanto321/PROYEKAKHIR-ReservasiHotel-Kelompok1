@@ -20,23 +20,23 @@ class HotelSeeder extends Seeder
     {
         // ---------- Fasilitas ----------
         $facilityList = [
-            ['name' => 'High-Speed Wi-Fi',   'icon' => 'wifi'],
-            ['name' => 'King Size Bed',      'icon' => 'bed-double'],
-            ['name' => 'Smart TV 55"',       'icon' => 'tv'],
-            ['name' => 'Artisan Breakfast',  'icon' => 'coffee'],
-            ['name' => 'Private Balcony',    'icon' => 'sun'],
-            ['name' => 'Soaking Bathtub',    'icon' => 'bath'],
-            ['name' => 'Air Conditioning',   'icon' => 'wind'],
-            ['name' => 'Rain Shower',        'icon' => 'droplets'],
-            ['name' => 'Mini Bar',           'icon' => 'wine'],
-            ['name' => 'Workspace Desk',     'icon' => 'laptop'],
+            ['name' => 'High-Speed Wi-Fi',   'icon' => 'wifi', 'additional_price' => 0],
+            ['name' => 'King Size Bed',      'icon' => 'bed-double', 'additional_price' => 0],
+            ['name' => 'Smart TV 55"',       'icon' => 'tv', 'additional_price' => 0],
+            ['name' => 'Artisan Breakfast',  'icon' => 'coffee', 'additional_price' => 75000],
+            ['name' => 'Private Balcony',    'icon' => 'sun', 'additional_price' => 100000],
+            ['name' => 'Soaking Bathtub',    'icon' => 'bath', 'additional_price' => 150000],
+            ['name' => 'Air Conditioning',   'icon' => 'wind', 'additional_price' => 0],
+            ['name' => 'Rain Shower',        'icon' => 'droplets', 'additional_price' => 0],
+            ['name' => 'Mini Bar',           'icon' => 'wine', 'additional_price' => 50000],
+            ['name' => 'Workspace Desk',     'icon' => 'laptop', 'additional_price' => 0],
             // Sengaja belum dipasang ke tipe kamar mana pun (demo: fasilitas yang aman dihapus)
-            ['name' => 'Airport Shuttle',    'icon' => 'car'],
+            ['name' => 'Airport Shuttle',    'icon' => 'car', 'additional_price' => 100000],
         ];
 
         $facilities = [];
         foreach ($facilityList as $item) {
-            $facilities[$item['name']] = Facility::updateOrCreate(['name' => $item['name']], ['icon' => $item['icon']]);
+            $facilities[$item['name']] = Facility::updateOrCreate(['name' => $item['name']], ['icon' => $item['icon'], 'additional_price' => $item['additional_price']]);
         }
 
         // ---------- Tipe kamar ----------

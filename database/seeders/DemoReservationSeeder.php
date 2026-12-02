@@ -31,7 +31,7 @@ class DemoReservationSeeder extends Seeder
             throw new \RuntimeException('Akun tamu demo belum ada. Jalankan RolePermissionSeeder lebih dulu (atau `php artisan migrate:fresh --seed`).');
         }
 
-        $rooms = Room::with('roomType')->get()->keyBy('room_number');
+        $rooms = Room::with('roomType.facilities')->get()->keyBy('room_number');
         if ($rooms->isEmpty()) {
             throw new \RuntimeException('Data kamar belum ada. Jalankan HotelSeeder lebih dulu.');
         }
@@ -103,7 +103,7 @@ class DemoReservationSeeder extends Seeder
                 'check_in_date' => $checkIn->toDateString(),
                 'check_out_date' => $checkOut->toDateString(),
                 'total_nights' => $nights,
-                'total_price' => $nights * (int) $room->roomType->base_price,
+                'total_price' => (int) round($nights * $room->nightly_rate),
                 'status' => $status,
                 'special_requests' => $request,
             ]);

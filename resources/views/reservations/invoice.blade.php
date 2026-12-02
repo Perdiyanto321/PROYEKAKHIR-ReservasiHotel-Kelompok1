@@ -145,7 +145,7 @@
                             </p>
                         </td>
                         <td class="py-4 text-right tabular-nums text-stone-700 whitespace-nowrap">
-                            Rp {{ number_format($roomType->base_price, 0, ',', '.') }}
+                            Rp {{ number_format($reservation->total_nights > 0 ? $reservation->total_price / $reservation->total_nights : $roomType->nightly_rate, 0, ',', '.') }}
                         </td>
                         <td class="py-4 text-center tabular-nums text-stone-700 whitespace-nowrap">
                             {{ $reservation->total_nights }} malam

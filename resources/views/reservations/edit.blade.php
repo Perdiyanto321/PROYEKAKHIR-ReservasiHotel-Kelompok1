@@ -14,6 +14,14 @@
             'type_name' => $type?->name ?? 'Standard Suite',
             'description' => $type?->description ?? 'Kamar dengan pencahayaan alami, perlengkapan tidur premium, dan kenyamanan modern khas Svara Hotel.',
             'base_price' => (float) ($type?->base_price ?? 0),
+            'rate' => (float) ($type?->nightly_rate ?? 0),
+            'fee_items' => $type?->facilities
+                ? $type->facilities
+                    ->filter(fn ($f) => (float) $f->additional_price > 0)
+                    ->map(fn ($f) => ['name' => $f->name, 'price' => (float) $f->additional_price])
+                    ->values()
+                    ->all()
+                : [],
             'capacity' => (int) ($type?->capacity ?? 2),
             'cover_url' => $type?->cover_url ?? $fallbackImg,
             'facilities' => $type?->facilities ? $type->facilities->pluck('name')->values()->all() : [],
@@ -119,7 +127,7 @@
                     >
                         @foreach($rooms as $room)
                             <option value="{{ $room->id }}">
-                                Kamar {{ $room->room_number }} (Lantai {{ $room->floor ?? 1 }}) — {{ $room->roomType?->name }} (Rp {{ number_format($room->roomType?->base_price ?? 0, 0, ',', '.') }}/malam)
+                                Kamar {{ $room->room_number }} (Lantai {{ $room->floor ?? 1 }}) — {{ $room->roomType?->name }} (Rp {{ number_format($room->roomType?->nightly_rate ?? 0, 0, ',', '.') }}/malam)
                             </option>
                         @endforeach
                     </select>
@@ -269,8 +277,18 @@
                                 <span class="font-semibold text-stone-900" x-text="formatDateIndo(checkOut) + ' (12:00)'"></span>
                             </div>
                             <div class="flex items-center justify-between text-stone-600">
-                                <span>Tarif per Malam</span>
+                                <span>Tarif Dasar</span>
                                 <span class="font-medium text-stone-900" x-text="formatRupiah(currentRoom.base_price)"></span>
+                            </div>
+                            <template x-for="fee in currentRoom.fee_items" :key="fee.name">
+                                <div class="flex items-center justify-between text-stone-600">
+                                    <span x-text="'+ ' + fee.name"></span>
+                                    <span class="font-medium text-stone-900" x-text="formatRupiah(fee.price)"></span>
+                                </div>
+                            </template>
+                            <div class="flex items-center justify-between text-stone-600">
+                                <span class="font-semibold text-stone-800">Tarif per Malam</span>
+                                <span class="font-semibold text-stone-900" x-text="formatRupiah(currentRoom.rate)"></span>
                             </div>
                             <div class="flex items-center justify-between text-stone-600">
                                 <span>Durasi Menginap</span>
@@ -335,7 +353,7 @@ function reservationEditForm({ rooms, initialRoomId, initialCheckIn, initialChec
 
         get totalPrice() {
             if (!this.currentRoom) return 0;
-            return this.currentRoom.base_price * this.nights;
+            return this.currentRoom.rate * this.nights;
         },
 
         syncCheckOut() {

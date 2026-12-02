@@ -9,6 +9,14 @@
         price: {{ (int) old('base_price', $isEdit ? $roomType->base_price : 750000) }},
         name: @js(old('name', $isEdit ? $roomType->name : 'Deluxe Garden Suite')),
         capacity: {{ (int) old('capacity', $isEdit ? $roomType->capacity : 2) }},
+        selectedFacilities: @js(array_map('strval', $selectedFacilities)),
+        facilityPrices: @js($facilities->mapWithKeys(fn ($f) => [(string) $f->id => (float) $f->additional_price])),
+        get facilitiesTotal() {
+            return this.selectedFacilities.reduce((sum, id) => sum + (this.facilityPrices[id] || 0), 0);
+        },
+        get rate() {
+            return parseInt(this.price || 0, 10) + this.facilitiesTotal;
+        },
         previewUrl: @js($initialPreview),
         fallbackUrl: @js($fallbackPreview),
         hasNewFile: false,
@@ -46,7 +54,7 @@
             <h2 class="text-base font-semibold text-stone-900">
                 {{ $isEdit ? 'Perbarui Spesifikasi Tipe Kamar' : 'Informasi Tipe Kamar Baru' }}
             </h2>
-            <p class="text-xs text-stone-500 mt-0.5">Tentukan nama kategori, tarif dasar per malam, kapasitas maksimal, dan fasilitas unggulan.</p>
+            <p class="text-xs text-stone-500 mt-0.5">Tentukan nama kategori, tarif dasar per malam, kapasitas maksimal (maks. 5 tamu), dan fasilitas unggulan. Biaya fasilitas ditambahkan otomatis ke tarif per malam.</p>
         </div>
 
         <div>
@@ -71,7 +79,7 @@
                        step="1000"
                        required
                        class="w-full rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
-                <p class="mt-1 text-[11px] text-amber-800 font-medium tabular-nums" x-text="'Pratinjau tarif: ' + formatRupiah(price) + ' / malam'"></p>
+                <p class="mt-1 text-[11px] text-amber-800 font-medium tabular-nums" x-text="'Tarif dasar ' + formatRupiah(price) + ' + fasilitas ' + formatRupiah(facilitiesTotal) + ' = ' + formatRupiah(rate) + ' / malam'"></p>
             </div>
 
             <div>
@@ -81,10 +89,10 @@
                        name="capacity"
                        x-model="capacity"
                        min="1"
-                       max="20"
+                       max="5"
                        required
                        class="w-full rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
-                <p class="mt-1 text-[11px] text-stone-400">Jumlah tamu dewasa yang diizinkan per unit</p>
+                <p class="mt-1 text-[11px] text-stone-400">Maksimal 5 tamu per unit</p>
             </div>
         </div>
 
@@ -113,10 +121,11 @@
                             <input type="checkbox"
                                    name="facilities[]"
                                    value="{{ $facility->id }}"
+                                   x-model="selectedFacilities"
                                    @checked(in_array($facility->id, $selectedFacilities))
                                    class="peer sr-only">
                             <div class="px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-xs font-medium text-stone-700 peer-checked:border-amber-800 peer-checked:bg-amber-50/70 peer-checked:text-amber-950 peer-checked:font-semibold transition flex items-center justify-between gap-2">
-                                <span class="truncate">{{ $facility->name }}</span>
+                                <span class="truncate">{{ $facility->name }}@if((float) $facility->additional_price > 0)<span class="block text-[10px] font-normal text-stone-400">+Rp {{ number_format($facility->additional_price, 0, ',', '.') }}/malam</span>@endif</span>
                                 <span class="w-4 h-4 rounded-full border border-stone-300 flex items-center justify-center shrink-0">
                                     <svg class="w-2.5 h-2.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <polyline points="20 6 9 17 4 12"/>
@@ -170,7 +179,7 @@
                     <h4 class="font-editorial text-2xl text-amber-50 leading-tight mt-0.5" x-text="name || 'Nama Tipe Kamar'"></h4>
                 </div>
                 <div class="text-right tabular-nums">
-                    <p class="text-sm font-bold text-white" x-text="formatRupiah(price)"></p>
+                    <p class="text-sm font-bold text-white" x-text="formatRupiah(rate)"></p>
                     <p class="text-[10px] text-stone-300">/ malam</p>
                 </div>
             </div>

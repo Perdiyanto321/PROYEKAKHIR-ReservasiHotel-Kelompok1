@@ -20,6 +20,10 @@ class Room extends Model
         'notes',
     ];
 
+    protected $attributes = [
+        'status' => 'tersedia',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -30,6 +34,11 @@ class Room extends Model
     public function scopeTersedia(Builder $query): Builder
     {
         return $query->where('status', 'tersedia');
+    }
+
+    public function getNightlyRateAttribute(): float
+    {
+        return (float) ($this->roomType?->nightly_rate ?? 0);
     }
 
     public function roomType(): BelongsTo

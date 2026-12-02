@@ -35,7 +35,7 @@ class RoomTypeController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', 'unique:room_types,name'],
             'base_price' => ['required', 'numeric', 'min:0'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:20'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:5'],
             'description' => ['nullable', 'string', 'max:1000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'facilities' => ['nullable', 'array'],
@@ -91,7 +91,7 @@ class RoomTypeController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('room_types', 'name')->ignore($roomType->id)],
             'base_price' => ['required', 'numeric', 'min:0'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:20'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:5'],
             'description' => ['nullable', 'string', 'max:1000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],

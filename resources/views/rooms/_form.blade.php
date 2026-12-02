@@ -3,24 +3,42 @@
     $typesPayload = $roomTypes->mapWithKeys(fn ($t) => [
         $t->id => [
             'name' => $t->name,
-            'price' => 'Rp ' . number_format($t->base_price, 0, ',', '.'),
+            'base_price' => (float) $t->base_price,
+            'facilities' => $t->facilities
+                ->map(fn ($f) => ['name' => $f->name, 'price' => (float) $f->additional_price])
+                ->values()
+                ->all(),
+            'facilities_total' => (float) $t->facilities_total,
+            'rate' => (float) $t->nightly_rate,
             'capacity' => $t->capacity,
             'cover' => $t->cover_url,
         ],
     ]);
+    // Unit yang sedang in-house (terisi) dikelola otomatis lewat check-in/check-out.
+    $isOccupied = $isEdit && $room->status === 'terisi';
+    $initialStatus = old('status', $isEdit ? ($isOccupied ? '' : $room->status) : 'tersedia');
     $defaultTypeId = (string) old('room_type_id', $isEdit ? $room->room_type_id : ($roomTypes->first()?->id ?? ''));
 @endphp
 
 <div x-data="{
         roomNumber: @js(old('room_number', $isEdit ? $room->room_number : '')),
         floor: {{ (int) old('floor', $isEdit ? $room->floor : 1) }},
-        status: @js(old('status', $isEdit ? $room->status : 'tersedia')),
+        status: @js($initialStatus),
+        statusLabels: { tersedia: 'Tersedia', maintenance: 'Maintenance' },
+        occupiedLabel: @js($isOccupied ? 'Terisi (In-House)' : '—'),
+        fmt(n) { return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID'); },
+        get statusLabel() {
+            return this.status ? (this.statusLabels[this.status] || this.status) : this.occupiedLabel;
+        },
         typeId: @js($defaultTypeId),
         types: @js($typesPayload),
         get activeType() {
             return this.types[this.typeId] || {
                 name: 'Pilih Tipe Kamar',
-                price: 'Rp 0',
+                base_price: 0,
+                facilities: [],
+                facilities_total: 0,
+                rate: 0,
                 capacity: 2,
                 cover: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80'
             };
@@ -71,16 +89,17 @@
                     class="w-full rounded-lg border-stone-300 text-sm focus:border-amber-800 focus:ring-amber-800">
                 @foreach($roomTypes as $type)
                     <option value="{{ $type->id }}">
-                        {{ $type->name }} — Rp {{ number_format($type->base_price, 0, ',', '.') }} / malam (Maks. {{ $type->capacity }} Tamu)
+                        {{ $type->name }} — Rp {{ number_format($type->nightly_rate, 0, ',', '.') }} / malam (Maks. {{ $type->capacity }} Tamu)
                     </option>
                 @endforeach
             </select>
+            <p class="mt-1.5 text-[11px] text-stone-400">Tarif per malam = tarif dasar tipe kamar + biaya tambahan fasilitasnya (rincian di panel kanan).</p>
         </div>
 
         <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Status Operasional Unit</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                @foreach(['tersedia' => 'Tersedia (Siap Huni)', 'terisi' => 'Terisi (In-House)', 'maintenance' => 'Maintenance'] as $val => $label)
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                @foreach(['tersedia' => 'Tersedia (Siap Huni)', 'maintenance' => 'Maintenance'] as $val => $label)
                     <label class="cursor-pointer">
                         <input type="radio" name="status" value="{{ $val }}" x-model="status" class="peer sr-only">
                         <div class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-xs font-medium text-stone-700 peer-checked:border-amber-800 peer-checked:bg-amber-50/70 peer-checked:text-amber-950 peer-checked:font-semibold transition text-center">
@@ -89,6 +108,11 @@
                     </label>
                 @endforeach
             </div>
+            @if($isOccupied)
+                <p class="mt-2 text-[11px] text-amber-800">Unit ini sedang terisi (in-house). Status dikelola otomatis lewat check-in/check-out; pilih Tersedia atau Maintenance hanya jika ingin mengubahnya secara manual.</p>
+            @elseif(! $isEdit)
+                <p class="mt-2 text-[11px] text-stone-400">Unit baru otomatis berstatus Tersedia. Status Terisi diatur otomatis saat tamu check-in.</p>
+            @endif
         </div>
 
         @if(\Illuminate\Support\Facades\Schema::hasColumn('rooms', 'notes'))
@@ -134,7 +158,7 @@
                     <h4 class="font-editorial text-2xl text-amber-50 leading-tight mt-0.5" x-text="activeType.name"></h4>
                 </div>
                 <div class="text-right tabular-nums">
-                    <p class="text-sm font-bold text-white" x-text="activeType.price"></p>
+                    <p class="text-sm font-bold text-white" x-text="fmt(activeType.rate)"></p>
                     <p class="text-[10px] text-stone-300">/ malam</p>
                 </div>
             </div>
@@ -142,7 +166,28 @@
 
         <div class="p-5 flex items-center justify-between text-xs text-stone-600">
             <span>Kapasitas: <strong class="text-stone-900" x-text="'Maks. ' + activeType.capacity + ' Tamu'"></strong></span>
-            <span class="uppercase font-semibold tracking-wider text-amber-900" x-text="status"></span>
+            <span class="uppercase font-semibold tracking-wider text-amber-900" x-text="statusLabel"></span>
+        </div>
+
+        <div class="px-5 pb-5">
+            <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/90 space-y-2 text-xs tabular-nums">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Rincian Tarif / Malam</p>
+                <div class="flex items-center justify-between text-stone-600">
+                    <span>Tarif dasar tipe kamar</span>
+                    <span class="font-medium text-stone-900" x-text="fmt(activeType.base_price)"></span>
+                </div>
+                <template x-for="fac in activeType.facilities.filter(f => f.price > 0)" :key="fac.name">
+                    <div class="flex items-center justify-between text-stone-600">
+                        <span x-text="'+ ' + fac.name"></span>
+                        <span class="font-medium text-stone-900" x-text="fmt(fac.price)"></span>
+                    </div>
+                </template>
+                <div x-show="activeType.facilities.filter(f => f.price > 0).length === 0" class="text-stone-400">Fasilitas tanpa biaya tambahan.</div>
+                <div class="pt-2 border-t border-stone-200 flex items-baseline justify-between">
+                    <span class="font-semibold text-stone-800">Tarif per malam</span>
+                    <span class="text-base font-bold text-amber-900" x-text="fmt(activeType.rate)"></span>
+                </div>
+            </div>
         </div>
     </div>
 </div>

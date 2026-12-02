@@ -1,7 +1,7 @@
 @php
-    $suites = \App\Models\RoomType::orderByDesc('base_price')->get()->map(fn ($t) => [
+    $suites = \App\Models\RoomType::with('facilities')->orderByDesc('base_price')->get()->map(fn ($t) => [
         'name' => $t->name,
-        'price' => 'Rp ' . number_format($t->base_price, 0, ',', '.') . ' / malam',
+        'price' => 'Rp ' . number_format($t->nightly_rate, 0, ',', '.') . ' / malam',
         'image' => $t->cover_url,
     ])->values();
 
