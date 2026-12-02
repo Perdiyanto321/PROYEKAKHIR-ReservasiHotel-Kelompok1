@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
@@ -14,7 +15,10 @@ class UserController extends Controller
     /** Role yang dikenal aplikasi. */
     private const ROLES = ['admin', 'resepsionis', 'tamu'];
 
-    /** Role yang boleh dipilih saat membuat akun staf baru. */
+    /** Role yang boleh dipilih pada halaman Edit Role (maksimal level resepsionis). */
+    private const EDITABLE_ROLES = ['tamu', 'resepsionis'];
+
+    /** Role yang boleh dipilih saat Admin membuat akun staf baru. */
     private const STAFF_ROLES = ['admin', 'resepsionis'];
 
     public function index(Request $request)
@@ -23,10 +27,12 @@ class UserController extends Controller
             ? $request->query('role')
             : null;
 
+        $search = $request->query('cari', $request->query('search'));
+
         $users = User::query()
             ->with('roles:id,name')
-            ->when($request->filled('cari'), function ($q) use ($request) {
-                $term = '%' . $request->cari . '%';
+            ->when($search, function ($q) use ($search) {
+                $term = '%' . $search . '%';
                 $q->where(fn ($w) => $w->where('name', 'like', $term)->orWhere('email', 'like', $term));
             })
             ->when($filterRole === 'none', fn ($q) => $q->doesntHave('roles'))
@@ -49,10 +55,12 @@ class UserController extends Controller
     }
 
     /**
-     * Buat akun staf baru (admin / resepsionis).
+     * Buat akun staf baru (admin / resepsionis) oleh Admin.
      */
     public function store(Request $request)
     {
+        abort_unless($request->user()->hasRole('admin'), 403, 'Hanya Admin yang dapat menambahkan akun staf.');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
@@ -68,13 +76,18 @@ class UserController extends Controller
         ]);
 
         $user = DB::transaction(function () use ($validated) {
-            // Kolom password otomatis di-hash oleh cast 'hashed' pada model User
-            $user = User::create([
+            $attributes = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'] ?? null,
                 'password' => $validated['password'],
-            ]);
+            ];
+
+            if (Schema::hasColumn('users', 'role')) {
+                $attributes['role'] = $validated['role'];
+            }
+
+            $user = User::create($attributes);
             $user->assignRole($validated['role']);
 
             return $user;
@@ -85,24 +98,30 @@ class UserController extends Controller
     }
 
     /**
-     * Ubah role pengguna.
-     * Pengaman: admin tidak boleh mengubah role-nya sendiri (mencegah sistem kehilangan admin).
+     * Ubah role pengguna (maksimal level resepsionis).
+     * Pengaman: Akun berstatus admin tidak dapat diubah role-nya (proteksi sesama admin).
      */
     public function updateRole(Request $request, User $user)
     {
-        $validated = $request->validate([
-            'role' => ['required', Rule::in(self::ROLES)],
-        ]);
-
-        if ($user->is($request->user())) {
-            return back()->withErrors([
-                'role' => 'Anda tidak dapat mengubah role akun Anda sendiri.',
-            ]);
+        // Tolak upaya mengubah akun milik sendiri maupun sesama akun admin
+        if ($user->is($request->user()) || $user->hasRole('admin') || ($user->role ?? null) === 'admin') {
+            abort(403, 'Akun dengan role Admin tidak dapat diubah.');
         }
 
-        $user->syncRoles([$validated['role']]);
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(self::EDITABLE_ROLES)],
+        ], [
+            'role.in' => 'Perubahan role dibatasi maksimal sampai level Resepsionis.',
+        ]);
 
-        // back(): tetap di halaman, filter pencarian, dan nomor halaman yang sama
+        DB::transaction(function () use ($user, $validated) {
+            $user->syncRoles([$validated['role']]);
+
+            if (Schema::hasColumn('users', 'role')) {
+                $user->update(['role' => $validated['role']]);
+            }
+        });
+
         return back()->with('success', 'Role "' . $user->name . '" berhasil diubah menjadi ' . $validated['role'] . '.');
     }
 }
