@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth" data-role="{{ auth()->user()->getRoleNames()->first() ?? 'tamu' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -29,11 +29,11 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Manrope', sans-serif;
             background-color: #131211;
             color: #1C1917;
         }
-        .font-editorial { font-family: 'Instrument Serif', Georgia, serif; }
+        .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; letter-spacing: -0.005em; font-variant-numeric: lining-nums; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -277,6 +277,51 @@
             }
         }
 
+        /* ===== Tema warna (sama untuk admin, resepsionis, dan tamu) ===== */
+        :root {
+            --shell: #131211;
+            --canvas: #F2E9D8;
+            --gold: #C6A15B;
+            --gold-dark: #A37E3C;
+            --gold-light: #E6C786;
+            --gold-pale: #F3DFB5;
+        }
+
+        html, body { background-color: var(--shell); }
+        .app-topbar { background-color: var(--shell); }
+        aside[data-app-sidebar] { background-color: var(--shell); }
+        .sb-footer { background-color: var(--shell) !important; }
+        .workspace-shell { background-color: var(--canvas); }
+        .workspace-corner-mask {
+            background: radial-gradient(circle at 20px 20px, transparent 20px, var(--shell) 20.5px);
+        }
+        .brand-monogram {
+            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+            border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+            color: var(--gold-light);
+        }
+        .brand-title { color: var(--gold-pale); }
+        .role-pill {
+            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+            border-color: color-mix(in srgb, var(--gold) 42%, transparent);
+            color: var(--gold-pale);
+        }
+        .role-pill:hover { background-color: color-mix(in srgb, var(--gold) 28%, transparent); }
+        .sb-link-active {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%) !important;
+            box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--gold) 40%, transparent);
+        }
+        .sb-public-badge {
+            background-color: color-mix(in srgb, var(--gold) 14%, transparent);
+            border-color: color-mix(in srgb, var(--gold) 35%, transparent);
+            color: var(--gold-light);
+        }
+        .sb-avatar {
+            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+            border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+            color: var(--gold-pale);
+        }
+
         /* Mode Cetak Laporan */
         @media print {
             html, body, .workspace-shell {
@@ -321,11 +366,6 @@
                 </svg>
             </button>
 
-            <span class="text-stone-600 text-base font-light select-none">/</span>
-
-            <h1 class="text-xs sm:text-sm font-semibold text-stone-100 truncate">
-                @yield('header', 'Ringkasan Operasional')
-            </h1>
         </div>
 
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -373,12 +413,12 @@
             </p>
 
             <a href="{{ route('dashboard') }}"
-               title="Ringkasan & Dashboard"
+               title="Dashboard"
                class="sb-link whitespace-nowrap {{ request()->routeIs('dashboard') ? 'sb-link-active' : '' }}">
                 <svg class="w-[18px] h-[18px] shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                     <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
                 </svg>
-                <span class="sb-full-only truncate">Ringkasan & Dashboard</span>
+                <span class="sb-full-only truncate">Dashboard</span>
             </a>
 
             <a href="{{ route('reservations.index') }}"
@@ -524,7 +564,7 @@
     <!-- Kanvas Konten Utama (Scroll Bawaan Browser Aktif Penuh) -->
     <div class="workspace-shell"
          :style="ready ? 'transition: margin-left 0.2s ease-out;' : ''">
-        <main class="p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main class="p-6 lg:p-8 w-full">
             {{ $slot ?? '' }}
             @yield('content')
         </main>

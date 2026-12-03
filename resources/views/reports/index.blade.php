@@ -29,7 +29,7 @@
 </div>
 
 <!-- Filter -->
-<div class="print:hidden bg-white border border-stone-200 rounded-xl p-5 mb-6">
+<div class="print:hidden svara-card p-5 mb-6">
     <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] gap-4 items-end">
         <div>
             <label for="start_date" class="block text-xs font-semibold text-stone-700 mb-1">Tanggal mulai</label>
@@ -105,7 +105,7 @@
 </div>
 
 <!-- Tabel Rincian -->
-<div class="bg-white border border-stone-200 rounded-xl overflow-hidden">
+<div class="svara-card overflow-hidden">
     <div class="p-5 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h2 class="text-base font-semibold text-stone-900">Rincian Transaksi</h2>

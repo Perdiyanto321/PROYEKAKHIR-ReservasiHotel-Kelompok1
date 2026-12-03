@@ -3,9 +3,9 @@
 @php
     $styles = [
         'tersedia'    => ['class' => 'bg-emerald-950/[0.04] text-emerald-900 border-emerald-800/25', 'label' => 'Tersedia'],
-        'confirmed'   => ['class' => 'bg-emerald-950/[0.04] text-emerald-900 border-emerald-800/25', 'label' => 'Confirmed'],
+        'confirmed'   => ['class' => 'bg-sky-50 text-sky-800 border-sky-300/70', 'label' => 'Confirmed'],
         'terisi'      => ['class' => 'bg-amber-900/[0.07] text-amber-950 border-amber-800/30', 'label' => 'Terisi'],
-        'checked_in'  => ['class' => 'bg-amber-900/[0.07] text-amber-950 border-amber-800/30', 'label' => 'Checked-In'],
+        'checked_in'  => ['class' => 'bg-emerald-50 text-emerald-800 border-emerald-400/60', 'label' => 'Checked-In'],
         'pending'     => ['class' => 'bg-amber-50 text-amber-800 border-amber-400/50', 'label' => 'Pending'],
         'checked_out' => ['class' => 'bg-stone-100/90 text-stone-600 border-stone-300/80', 'label' => 'Checked-Out'],
         'maintenance' => ['class' => 'bg-rose-950/[0.04] text-rose-900 border-rose-800/25', 'label' => 'Maintenance'],

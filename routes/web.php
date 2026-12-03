@@ -13,12 +13,23 @@ use App\Models\RoomType;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Landing page publik (tanpa login) - data tipe kamar asli dari database
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
-});
+    $roomTypes = RoomType::with([
+            'facilities',
+            'rooms' => fn ($q) => $q->tersedia()->orderBy('room_number'),
+        ])
+        ->withCount(['rooms' => fn ($q) => $q->tersedia()])
+        ->orderBy('base_price')
+        ->get()
+        ->each->append(['cover_url', 'facilities_total', 'nightly_rate']);
 
+    return Inertia::render('Landing', [
+        'roomTypes' => $roomTypes,
+    ]);
+})->name('home');
+
+// Katalog lengkap publik (tanpa login)
 Route::get('/explore', function () {
     $roomTypes = RoomType::with([
             'facilities',

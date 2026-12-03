@@ -46,7 +46,7 @@
 
 <div
     x-data="userRoleManager({ openCreateInitial: @js($errors->any()) })"
-    class="max-w-7xl mx-auto space-y-6"
+    class="space-y-6"
 >
 
     <!-- Kartu Ringkasan KPI -->
@@ -109,7 +109,7 @@
     @endif
 
     <!-- Kontainer Utama: Filter, Pencarian & Tabel Pengguna -->
-    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+    <div class="svara-card overflow-hidden">
         <!-- Bar Pencarian & Tombol Tambah Staf -->
         <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-wrap items-center justify-between gap-4">
             <form action="{{ route('users.index') }}" method="GET" class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
@@ -352,7 +352,7 @@
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-2"
             x-on:click.outside="closeRoleConfirm()"
-            class="w-full max-w-md bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden"
+            class="w-full max-w-md svara-card shadow-2xl overflow-hidden"
         >
             <!-- Header Modal -->
             <div class="px-6 pt-6 pb-4 border-b border-stone-100 flex items-start justify-between gap-4">
@@ -443,7 +443,7 @@
                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                 x-transition:leave-end="opacity-0 scale-95 translate-y-2"
                 x-on:click.outside="createModalOpen = false"
-                class="w-full max-w-lg bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden"
+                class="w-full max-w-lg svara-card shadow-2xl overflow-hidden"
             >
                 <div class="px-6 pt-6 pb-4 border-b border-stone-100 flex items-start justify-between gap-4">
                     <div>

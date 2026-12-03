@@ -52,7 +52,7 @@
 </div>
 
 <!-- Header Bar -->
-<div class="bg-white border border-stone-200 rounded-xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="svara-card p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
         <h2 class="text-base font-semibold text-stone-900">Daftar Tipe Kamar & Paket Fasilitas</h2>
         <p class="text-xs text-stone-500 mt-0.5">Unggah foto lokal pada setiap tipe kamar agar tampil optimal di Katalog Tamu dan Detail Reservasi.</p>
@@ -74,18 +74,18 @@
 
 <!-- Grid Kartu Tipe Kamar -->
 @if($roomTypes->isEmpty())
-    <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center">
+    <div class="svara-card p-12 text-center">
         <p class="text-sm font-semibold text-stone-800">Belum ada data tipe kamar.</p>
         <p class="text-xs text-stone-500 mt-1">Tambahkan tipe kamar pertama untuk mulai mengelola unit dan tarif hotel.</p>
     </div>
 @else
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($roomTypes as $type)
-            <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col justify-between transition hover:border-stone-300">
+            <div class="svara-card overflow-hidden flex flex-col justify-between transition hover:border-stone-300">
                 <div>
                     <!-- Foto Sampul Tipe Kamar -->
                     <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
-                        <img src="{{ $type->cover_url }}"
+                        <img src="{{ asset('images/rooms/svara-room.jpg') }}"
                              alt="{{ $type->name }}"
                              onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
                              class="w-full h-full object-cover">

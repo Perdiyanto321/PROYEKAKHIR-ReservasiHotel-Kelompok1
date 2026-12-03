@@ -7,23 +7,8 @@
 $room = $reservation->room;
 $roomType = $room->roomType;
 
-// Resolusi gambar kamar (dari DB jika tersedia, atau fallback kurasi sesuai tipe kamar)
-$rawImage = $roomType->image_url ?? $roomType->image ?? null;
-if ($rawImage) {
-    $roomImage = \Illuminate\Support\Str::startsWith($rawImage, ['http://', 'https://'])
-        ? $rawImage
-        : asset('storage/' . ltrim($rawImage, '/'));
-} else {
-    $typeName = strtolower($roomType->name);
-    $roomImage = match (true) {
-        str_contains($typeName, 'suite') || str_contains($typeName, 'executive')
-            => 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
-        str_contains($typeName, 'superior')
-            => 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80',
-        default
-            => 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80',
-    };
-}
+// Gambar kamar (seragam untuk semua tipe kamar)
+$roomImage = asset('images/rooms/svara-room.jpg');
 
 // Tahapan progres reservasi
 $steps = [
@@ -61,9 +46,9 @@ $paymentBadge = match ($paymentStatus) {
         </span>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <!-- KOLOM KIRI: Kartu Folio & Rincian Reservasi (7 Kolom) -->
-        <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="lg:col-span-6 svara-card overflow-hidden">
             <!-- Header Kode Pemesanan & Status -->
             <div class="p-6 sm:p-7 border-b border-stone-200 flex flex-wrap items-start justify-between gap-4 bg-stone-50/40">
                 <div>
@@ -347,13 +332,13 @@ $paymentBadge = match ($paymentStatus) {
         </div>
 
         <!-- KOLOM KANAN: Kartu Visual & Spesifikasi Kamar (5 Kolom) -->
-        <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl overflow-hidden lg:sticky lg:top-24">
+        <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
             <!-- Foto Kamar -->
-            <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
+            <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
                 <img src="{{ $roomImage }}"
                     alt="Kamar {{ $room->room_number }} - {{ $roomType->name }}"
                     onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
-                    class="w-full h-full object-cover">
+                    class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
 
                 <div class="absolute top-3.5 left-3.5">
@@ -468,7 +453,7 @@ $paymentBadge = match ($paymentStatus) {
             x-transition:leave="ease-in duration-150"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-2"
-            class="relative w-full max-w-md bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden z-10">
+            class="relative w-full max-w-md svara-card shadow-2xl overflow-hidden z-10">
 
             <div class="p-6">
                 <div class="flex items-start justify-between gap-3">

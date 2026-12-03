@@ -75,7 +75,7 @@
      }"
      class="space-y-6">
 
-    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+    <div class="svara-card overflow-hidden">
         <!-- Toolbar Atas -->
         <div class="p-5 border-b border-stone-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <form method="GET" action="{{ route('rooms.index') }}" class="flex flex-wrap items-center gap-3 flex-1">
@@ -188,7 +188,7 @@
     </div>
 
     @if($rooms->isEmpty())
-        <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center">
+        <div class="svara-card p-12 text-center">
             <p class="text-sm font-semibold text-stone-800">Tidak ada unit kamar yang sesuai filter.</p>
             <p class="text-xs text-stone-500 mt-1">Ubah kriteria pencarian atau tambahkan unit kamar baru.</p>
         </div>
@@ -196,7 +196,7 @@
         <!-- MODE A: MATRIKS KAMAR PER LANTAI -->
         <div x-show="viewMode === 'matrix'" class="space-y-6">
             @foreach($rooms->groupBy('floor') as $floorNumber => $floorRooms)
-                <div class="bg-white border border-stone-200 rounded-2xl p-6">
+                <div class="svara-card p-6">
                     <div class="flex items-center justify-between pb-4 mb-5 border-b border-stone-100">
                         <div class="flex items-center gap-3">
                             <span class="w-9 h-9 rounded-xl bg-[#181512] text-amber-300 font-editorial text-lg flex items-center justify-center">
@@ -226,11 +226,11 @@
                                 };
                             @endphp
 
-                            <div class="group bg-white border border-stone-200 rounded-3xl p-4 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 flex flex-col justify-between">
+                            <div class="group svara-card p-4 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 flex flex-col justify-between">
                                 <div>
                                     <!-- Foto Kamar + Floating Badges -->
                                     <div class="relative w-full rounded-2xl bg-stone-100 overflow-hidden" style="height: 180px;">
-                                        <img src="{{ $room->roomType->cover_url }}"
+                                        <img src="{{ asset('images/rooms/svara-room.jpg') }}"
                                              alt="Kamar {{ $room->room_number }} - {{ $room->roomType->name }}"
                                              onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
                                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -359,7 +359,7 @@
         </div>
 
         <!-- MODE B: TABEL UNIT KAMAR -->
-        <div x-show="viewMode === 'table'" style="display: none;" class="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <div x-show="viewMode === 'table'" style="display: none;" class="svara-card overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
                     <thead class="bg-stone-50/80 border-b border-stone-200 text-[11px] uppercase tracking-wider text-stone-500">

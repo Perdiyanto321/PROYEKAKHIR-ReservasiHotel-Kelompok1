@@ -50,7 +50,7 @@
 </div>
 
 <!-- Form Tambah Cepat -->
-<div class="bg-white border border-stone-200 rounded-2xl p-5 mb-6">
+<div class="svara-card p-5 mb-6">
     <h2 class="text-base font-semibold text-stone-900">Tambah Fasilitas Baru</h2>
     <p class="text-xs text-stone-500 mt-0.5 mb-4">Contoh: High-Speed Wi-Fi, King Size Bed, Artisan Breakfast, Private Balcony. Fasilitas dihubungkan ke tipe kamar lewat menu Tipe Kamar &amp; Tarif.</p>
 
@@ -81,7 +81,7 @@
 </div>
 
 <!-- Tabel Fasilitas -->
-<div class="bg-white border border-stone-200 rounded-xl overflow-hidden">
+<div class="svara-card overflow-hidden">
     <div class="p-5 border-b border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <h2 class="text-base font-semibold text-stone-900">Daftar Fasilitas</h2>

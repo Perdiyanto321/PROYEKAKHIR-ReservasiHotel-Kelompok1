@@ -3,10 +3,8 @@
 @section('header', 'Detail Tipe Kamar')
 
 @section('content')
-<div class="bg-white border border-stone-200 rounded-xl overflow-hidden max-w-4xl">
-    @if($roomType->image_url)
-        <img src="{{ $roomType->image_url }}" alt="{{ $roomType->name }}" class="w-full h-64 object-cover">
-    @endif
+<div class="svara-card overflow-hidden">
+    <img src="{{ asset('images/rooms/svara-room.jpg') }}" alt="{{ $roomType->name }}" class="w-full h-64 object-cover object-[center_60%]">
     <div class="p-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>

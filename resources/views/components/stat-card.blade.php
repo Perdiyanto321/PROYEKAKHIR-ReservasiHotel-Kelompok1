@@ -8,41 +8,41 @@
 ])
 
 @php
-    $badgeTone = match ($tone) {
-        'rose' => 'bg-rose-50 text-rose-600',
-        'emerald' => 'bg-emerald-50 text-emerald-600',
-        'sky' => 'bg-sky-50 text-sky-600',
-        'stone' => 'bg-stone-100 text-stone-600',
-        default => 'bg-amber-50 text-amber-600',
+    $toneClass = match ($tone) {
+        'rose' => 'svara-stat-rose',
+        'emerald' => 'svara-stat-emerald',
+        'sky' => 'svara-stat-sky',
+        'stone' => 'svara-stat-stone',
+        default => 'svara-stat-amber',
     };
 
     $trendTone = match ($trendDirection) {
-        'down' => 'text-rose-600',
+        'down' => 'text-rose-700',
         'neutral' => 'text-stone-500',
-        default => 'text-emerald-600',
+        default => 'text-emerald-700',
     };
 @endphp
 
 <div {{ $attributes->merge([
-    'class' => 'bg-white border border-stone-200 rounded-2xl p-5 flex flex-col justify-between transition-colors hover:border-stone-300'
+    'class' => "svara-stat {$toneClass} p-5 flex flex-col justify-between"
 ]) }}>
-    <div class="flex items-start justify-between gap-3">
+    <div class="relative flex items-start justify-between gap-3">
         <div class="min-w-0">
-            <p class="text-[13px] font-medium text-stone-600 truncate">{{ $title }}</p>
+            <p class="text-[13px] font-semibold text-stone-700 truncate">{{ $title }}</p>
             <p class="mt-2.5 text-xl sm:text-2xl font-bold tracking-tight text-stone-900 tabular-nums leading-tight whitespace-nowrap">
                 {{ $value }}
             </p>
         </div>
 
         @isset($icon)
-            <div class="w-9 h-9 rounded-full {{ $badgeTone }} flex items-center justify-center shrink-0">
+            <div class="svara-stat-chip">
                 {{ $icon }}
             </div>
         @endisset
     </div>
 
     @if($trend || $subtitle)
-        <div class="mt-4 flex items-center gap-1.5 text-xs min-w-0">
+        <div class="relative mt-4 flex items-center gap-1.5 text-xs min-w-0">
             @if($trend)
                 <span class="inline-flex items-center gap-1 font-semibold {{ $trendTone }} tabular-nums shrink-0">
                     @if($trendDirection === 'up')
@@ -63,10 +63,16 @@
             @endif
 
             @if($subtitle)
-                <span class="text-[11px] font-medium uppercase tracking-wider text-stone-400 truncate">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-stone-500 truncate">
                     {{ $subtitle }}
                 </span>
             @endif
         </div>
     @endif
+
+    @isset($icon)
+        <div class="svara-stat-mark" aria-hidden="true">
+            {{ $icon }}
+        </div>
+    @endisset
 </div>

@@ -11,7 +11,7 @@
             'facilities_total' => (float) $t->facilities_total,
             'rate' => (float) $t->nightly_rate,
             'capacity' => $t->capacity,
-            'cover' => $t->cover_url,
+            'cover' => asset('images/rooms/svara-room.jpg'),
         ],
     ]);
     // Unit yang sedang in-house (terisi) dikelola otomatis lewat check-in/check-out.
@@ -40,14 +40,14 @@
                 facilities_total: 0,
                 rate: 0,
                 capacity: 2,
-                cover: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80'
+                cover: '{{ asset('images/rooms/svara-room.jpg') }}'
             };
         }
      }"
-     class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+     class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
     <!-- KOLOM KIRI: Form Unit Kamar (7 Kolom) -->
-    <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-6 sm:p-7 space-y-5">
+    <div class="lg:col-span-6 svara-card p-6 sm:p-7 space-y-5">
         <div class="pb-4 border-b border-stone-100">
             <h2 class="text-base font-semibold text-stone-900">
                 {{ $isEdit ? 'Perbarui Informasi Unit Kamar' : 'Registrasi Unit Kamar Baru' }}
@@ -139,11 +139,11 @@
     </div>
 
     <!-- KOLOM KANAN: Live Preview Kartu Unit (5 Kolom) -->
-    <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl overflow-hidden lg:sticky lg:top-24">
-        <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
+    <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
+        <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
             <img :src="activeType.cover"
                  alt="Pratinjau Tipe Kamar"
-                 class="w-full h-full object-cover transition-all duration-300">
+                 class="absolute inset-0 w-full h-full object-cover transition-all duration-300">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
 
             <div class="absolute top-3 left-3">

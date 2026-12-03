@@ -28,11 +28,11 @@
     @endcan
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
     <!-- KOLOM KIRI: Status Operasional & Riwayat Hunian (7 Kolom) -->
-    <div class="lg:col-span-7 space-y-6">
+    <div class="lg:col-span-6 space-y-6">
         <!-- Kartu Identitas & Kontrol Status Unit -->
-        <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="svara-card overflow-hidden">
             <div class="p-6 sm:p-7 border-b border-stone-200 flex flex-wrap items-start justify-between gap-4 bg-stone-50/40">
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Nomor Unit Kamar</p>
@@ -140,7 +140,7 @@
         </div>
 
         <!-- Riwayat Reservasi pada Kamar Ini -->
-        <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="svara-card overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-200">
                 <h3 class="text-sm font-semibold text-stone-900">Riwayat Reservasi Unit Ini</h3>
                 <p class="text-xs text-stone-500 mt-0.5">12 transaksi terakhir pada Kamar {{ $room->room_number }}</p>
@@ -185,12 +185,12 @@
     </div>
 
     <!-- KOLOM KANAN: Kartu Visual Tipe Kamar (5 Kolom) -->
-    <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl overflow-hidden lg:sticky lg:top-24">
-        <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
-            <img src="{{ $roomType->cover_url }}"
+    <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
+        <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
+            <img src="{{ asset('images/rooms/svara-room.jpg') }}"
                  alt="{{ $roomType->name }}"
                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
-                 class="w-full h-full object-cover">
+                 class="absolute inset-0 w-full h-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
 
             <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">

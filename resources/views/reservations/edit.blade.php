@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $fallbackImg = 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';
+    $fallbackImg = asset('images/rooms/svara-room.jpg');
     $roomsPayload = $rooms->map(function ($room) use ($fallbackImg) {
         $type = $room->roomType;
         return [
@@ -23,7 +23,7 @@
                     ->all()
                 : [],
             'capacity' => (int) ($type?->capacity ?? 2),
-            'cover_url' => $type?->cover_url ?? $fallbackImg,
+            'cover_url' => $fallbackImg,
             'facilities' => $type?->facilities ? $type->facilities->pluck('name')->values()->all() : [],
         ];
     })->values();
@@ -42,7 +42,7 @@
         initialCheckOut: @js($initialCheckOut),
         fallbackImg: @js($fallbackImg)
     })"
-    class="max-w-6xl mx-auto space-y-6"
+    class="space-y-6"
 >
     <!-- Header Editorial -->
     <div class="flex flex-wrap items-center justify-between gap-4">
@@ -75,12 +75,12 @@
         </div>
     @endif
 
-    <form action="{{ route('reservations.update', $reservation) }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+    <form action="{{ route('reservations.update', $reservation) }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
         @csrf
         @method('PUT')
 
         <!-- KOLOM KIRI: FORM EDIT RESERVASI -->
-        <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-6 sm:p-7 space-y-6">
+        <div class="lg:col-span-6 svara-card p-6 sm:p-7 space-y-6">
             <!-- Bagian 1: Identitas Pemesan & Unit Kamar -->
             <div class="space-y-4">
                 <div class="flex items-center gap-2.5 pb-3 border-b border-stone-100">
@@ -225,15 +225,15 @@
         </div>
 
         <!-- KOLOM KANAN: RINGKASAN SUITE & KALKULASI TARIF LIVE -->
-        <aside class="lg:col-span-5 lg:sticky lg:top-24 bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-[0_12px_30px_-12px_rgba(24,21,18,0.08)]">
+        <aside class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
             <template x-if="currentRoom">
-                <div>
-                    <div class="relative h-52 bg-stone-200 overflow-hidden">
+                <div class="flex flex-col flex-1">
+                    <div class="relative flex-1 min-h-[13rem] bg-stone-200 overflow-hidden">
                         <img
                             :src="currentRoom.cover_url"
                             :alt="currentRoom.type_name"
                             x-on:error="$event.target.onerror = null; $event.target.src = fallbackImg"
-                            class="w-full h-full object-cover"
+                            class="absolute inset-0 w-full h-full object-cover"
                         />
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-black/15"></div>
 
