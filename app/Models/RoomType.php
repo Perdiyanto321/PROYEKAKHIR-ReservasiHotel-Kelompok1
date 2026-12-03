@@ -147,6 +147,10 @@ class RoomType extends Model
 
     public function getPhotoUrlAttribute(): string
     {
+        if (! empty($this->image)) {
+            return $this->cover_url;
+        }
+
         return static::photoUrlForName($this->name);
     }
 
