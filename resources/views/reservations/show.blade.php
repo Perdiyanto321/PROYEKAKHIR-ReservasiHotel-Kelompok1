@@ -7,8 +7,8 @@
 $room = $reservation->room;
 $roomType = $room->roomType;
 
-// Gambar kamar (seragam untuk semua tipe kamar)
-$roomImage = asset('images/rooms/svara-room.jpg');
+// Gambar kamar sesuai tipe kamar
+$roomImage = $roomType->photo_url;
 
 // Tahapan progres reservasi
 $steps = [

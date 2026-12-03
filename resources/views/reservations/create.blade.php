@@ -23,7 +23,7 @@
                     ->all()
                 : [],
             'capacity' => (int) ($type?->capacity ?? 2),
-            'cover_url' => $fallbackImg,
+            'cover_url' => $type ? $type->photo_url : $fallbackImg,
             'facilities' => $type?->facilities ? $type->facilities->pluck('name')->values()->all() : [],
         ];
     })->values();

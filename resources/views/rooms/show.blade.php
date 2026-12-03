@@ -187,7 +187,7 @@
     <!-- KOLOM KANAN: Kartu Visual Tipe Kamar (5 Kolom) -->
     <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
         <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
-            <img src="{{ asset('images/rooms/svara-room.jpg') }}"
+            <img src="{{ $roomType->photo_url }}"
                  alt="{{ $roomType->name }}"
                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
                  class="absolute inset-0 w-full h-full object-cover">

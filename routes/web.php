@@ -22,7 +22,7 @@ Route::get('/', function () {
         ->withCount(['rooms' => fn ($q) => $q->tersedia()])
         ->orderBy('base_price')
         ->get()
-        ->each->append(['cover_url', 'facilities_total', 'nightly_rate']);
+        ->each->append(['cover_url', 'photo_url', 'facilities_total', 'nightly_rate']);
 
     return Inertia::render('Landing', [
         'roomTypes' => $roomTypes,
@@ -38,7 +38,7 @@ Route::get('/explore', function () {
         ->withCount(['rooms' => fn ($q) => $q->tersedia()])
         ->orderBy('base_price')
         ->get()
-        ->each->append(['cover_url', 'facilities_total', 'nightly_rate']);
+        ->each->append(['cover_url', 'photo_url', 'facilities_total', 'nightly_rate']);
 
     return Inertia::render('Explore', [
         'roomTypes' => $roomTypes,

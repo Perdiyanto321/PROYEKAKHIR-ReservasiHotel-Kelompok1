@@ -85,7 +85,7 @@
                 <div>
                     <!-- Foto Sampul Tipe Kamar -->
                     <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
-                        <img src="{{ asset('images/rooms/svara-room.jpg') }}"
+                        <img src="{{ $type->photo_url }}"
                              alt="{{ $type->name }}"
                              onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
                              class="w-full h-full object-cover">

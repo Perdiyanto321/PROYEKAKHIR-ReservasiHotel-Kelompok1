@@ -51,7 +51,7 @@ const suites = computed(() =>
             name: type.name,
             rate: Number(type.nightly_rate ?? type.base_price ?? 0),
             capacity: Number(type.capacity || 2),
-            cover_url: roomImg,
+            cover_url: type.photo_url || roomImg,
             available_count: typeof type.rooms_count === 'number' ? type.rooms_count : rooms.length,
             first_room_id: rooms[0]?.id || null,
             facilities: Array.isArray(type.facilities) ? type.facilities.map((f) => f.name) : [],
@@ -148,7 +148,7 @@ const detailUrl = (suite) => `/explore?room=${suite.id}`;
                         <p class="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">Pilihan Kamar</p>
                         <h2 class="font-editorial text-5xl sm:text-6xl mt-3 text-amber-50 leading-tight">Katalog Kamar</h2>
                     </div>
-                    <a href="/explore" class="svara-btn svara-btn-outline">Lihat Seluruh Katalog &rarr;</a>
+                    <a href="/explore" class="svara-btn svara-btn-outline">Lihat Informasi Lain &rarr;</a>
                 </div>
 
                 <div v-if="featured.length === 0" class="rounded-2xl border border-dashed border-stone-600 p-12 text-center text-sm text-stone-400">

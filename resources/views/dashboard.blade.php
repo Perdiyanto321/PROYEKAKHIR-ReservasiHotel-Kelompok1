@@ -47,7 +47,7 @@
     @if($activeStay)
         <div class="svara-card overflow-hidden mb-6 grid md:grid-cols-12">
             <div class="md:col-span-4 relative h-48 md:h-auto bg-stone-200">
-                <img src="{{ $fallbackPhoto }}" alt="{{ $activeStay->room->roomType->name }}"
+                <img src="{{ $activeStay->room->roomType->photo_url }}" alt="{{ $activeStay->room->roomType->name }}"
                      onerror="{{ $imgFallback }}" class="absolute inset-0 w-full h-full object-cover">
             </div>
             <div class="md:col-span-8 p-6 sm:p-7">
@@ -157,7 +157,7 @@
             @foreach($myReservations as $rsv)
                 <article class="svara-card overflow-hidden flex flex-col hover:border-stone-300 transition">
                     <div class="relative h-36 bg-stone-200">
-                        <img src="{{ $fallbackPhoto }}" alt="{{ $rsv->room->roomType->name }}"
+                        <img src="{{ $rsv->room->roomType->photo_url }}" alt="{{ $rsv->room->roomType->name }}"
                              onerror="{{ $imgFallback }}" class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent"></div>
                         <div class="absolute top-3 right-3"><x-status-badge :status="$rsv->status" /></div>

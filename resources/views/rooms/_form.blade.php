@@ -11,7 +11,7 @@
             'facilities_total' => (float) $t->facilities_total,
             'rate' => (float) $t->nightly_rate,
             'capacity' => $t->capacity,
-            'cover' => asset('images/rooms/svara-room.jpg'),
+            'cover' => $t->photo_url,
         ],
     ]);
     // Unit yang sedang in-house (terisi) dikelola otomatis lewat check-in/check-out.

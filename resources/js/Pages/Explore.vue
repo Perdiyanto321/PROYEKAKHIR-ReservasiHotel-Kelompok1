@@ -50,7 +50,7 @@ const normalizedSuites = computed(() =>
             facilities_total: Number(type.facilities_total || 0),
             rate: Number(type.nightly_rate ?? type.base_price ?? 0),
             capacity: Number(type.capacity || 2),
-            cover_url: fallbackImg,
+            cover_url: type.photo_url || fallbackImg,
             available_count: availableCount,
             available_rooms: availableRooms,
             facilities: Array.isArray(type.facilities) ? type.facilities.map((f) => f.name) : [],

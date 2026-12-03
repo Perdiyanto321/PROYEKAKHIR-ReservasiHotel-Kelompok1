@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="svara-card overflow-hidden">
-    <img src="{{ asset('images/rooms/svara-room.jpg') }}" alt="{{ $roomType->name }}" class="w-full h-64 object-cover object-[center_60%]">
+    <img src="{{ $roomType->photo_url }}" alt="{{ $roomType->name }}" class="w-full h-64 object-cover object-[center_60%]">
     <div class="p-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>

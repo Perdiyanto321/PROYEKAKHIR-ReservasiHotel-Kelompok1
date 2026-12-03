@@ -230,7 +230,7 @@
                                 <div>
                                     <!-- Foto Kamar + Floating Badges -->
                                     <div class="relative w-full rounded-2xl bg-stone-100 overflow-hidden" style="height: 180px;">
-                                        <img src="{{ asset('images/rooms/svara-room.jpg') }}"
+                                        <img src="{{ $room->roomType->photo_url }}"
                                              alt="Kamar {{ $room->room_number }} - {{ $room->roomType->name }}"
                                              onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
                                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
