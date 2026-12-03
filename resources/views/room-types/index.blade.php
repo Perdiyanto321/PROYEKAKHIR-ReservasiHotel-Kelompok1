@@ -173,19 +173,35 @@
                         <span>Edit & Unggah Foto</span>
                     </a>
 
-                    <form action="{{ route('room-types.destroy', $type) }}" method="POST"
-                          onsubmit="return confirm('Hapus tipe kamar {{ $type->name }}?')">
-                        @csrf @method('DELETE')
-                        <button type="submit"
-                                @disabled($type->rooms_count > 0)
-                                title="{{ $type->rooms_count > 0 ? 'Tidak dapat dihapus karena masih memiliki unit kamar' : 'Hapus tipe kamar' }}"
-                                class="px-3 py-2 rounded-lg border text-xs font-semibold transition {{ $type->rooms_count > 0 ? 'border-stone-200 bg-stone-100 text-stone-400 cursor-not-allowed' : 'border-rose-200 bg-white text-rose-700 hover:bg-rose-50' }}">
+                    @if($type->rooms_count > 0)
+                        <button type="button"
+                                disabled
+                                title="Tidak dapat dihapus karena masih memiliki {{ $type->rooms_count }} unit kamar"
+                                class="px-3 py-2 rounded-lg border border-stone-200 bg-stone-100 text-stone-400 text-xs font-semibold cursor-not-allowed">
                             Hapus
                         </button>
-                    </form>
+                    @else
+                        <button type="button"
+                                x-data
+                                @click="$dispatch('open-delete-room-type', {
+                                    id: {{ $type->id }},
+                                    name: @js($type->name),
+                                    rate: @js('Rp ' . number_format($type->nightly_rate, 0, ',', '.')),
+                                    capacity: @js($type->capacity . ' Tamu'),
+                                    actionUrl: @js(route('room-types.destroy', $type))
+                                })"
+                                title="Hapus tipe kamar"
+                                class="px-3 py-2 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    @endif
                 </div>
             </div>
         @endforeach
     </div>
 @endif
+
+@can('kelola-master-kamar')
+    @include('room-types._delete-modal')
+@endcan
 @endsection

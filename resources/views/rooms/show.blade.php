@@ -29,7 +29,7 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-    <!-- KOLOM KIRI: Status Operasional & Riwayat Hunian (7 Kolom) -->
+    <!-- KOLOM KIRI: Status Operasional & Riwayat Hunian (6 Kolom) -->
     <div class="lg:col-span-6 space-y-6">
         <!-- Kartu Identitas & Kontrol Status Unit -->
         <div class="svara-card overflow-hidden">
@@ -125,16 +125,22 @@
             </div>
 
             @can('kelola-master-kamar')
-                <div class="px-6 sm:px-7 py-4 bg-stone-50/70 border-t border-stone-200 flex items-center justify-between">
+                <div class="px-6 sm:px-7 py-4 bg-stone-50/70 border-t border-stone-200 flex items-center justify-between gap-4">
                     <span class="text-xs text-stone-400">Hapus unit jika sudah tidak beroperasi</span>
-                    <form action="{{ route('rooms.destroy', $room) }}" method="POST"
-                          onsubmit="return confirm('Hapus permanen unit Kamar {{ $room->room_number }}?')">
-                        @csrf @method('DELETE')
-                        <button type="submit"
-                                class="px-3.5 py-1.5 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">
-                            Hapus Unit
-                        </button>
-                    </form>
+                    <button
+                        type="button"
+                        x-data
+                        @click="$dispatch('open-delete-room', {
+                            id: {{ $room->id }},
+                            number: @js($room->room_number),
+                            floor: @js($room->floor),
+                            type: @js($roomType->name ?? '-'),
+                            actionUrl: @js(route('rooms.destroy', $room))
+                        })"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition"
+                    >
+                        Hapus Unit
+                    </button>
                 </div>
             @endcan
         </div>
@@ -184,7 +190,7 @@
         </div>
     </div>
 
-    <!-- KOLOM KANAN: Kartu Visual Tipe Kamar (5 Kolom) -->
+    <!-- KOLOM KANAN: Kartu Visual Tipe Kamar (6 Kolom) -->
     <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
         <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
             <img src="{{ $roomType->photo_url }}"
@@ -249,4 +255,8 @@
         </div>
     </div>
 </div>
+
+@can('kelola-master-kamar')
+    @include('rooms._delete-modal')
+@endcan
 @endsection

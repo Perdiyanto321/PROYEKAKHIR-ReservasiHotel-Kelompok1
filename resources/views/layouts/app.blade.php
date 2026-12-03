@@ -20,39 +20,62 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        html {
-            scrollbar-gutter: stable;
-            scroll-behavior: smooth;
-            background-color: #131211;
+        :root {
+            --shell: #131211;
+            --canvas: #F2E9D8;
+            --gold: #C6A15B;
+            --gold-dark: #A37E3C;
+            --gold-light: #E6C786;
+            --gold-pale: #F3DFB5;
         }
-        body {
+
+        html, body {
             margin: 0;
             padding: 0;
-            min-height: 100vh;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
             font-family: 'Manrope', sans-serif;
-            background-color: #131211;
+            background-color: var(--shell);
             color: #1C1917;
         }
-        .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; letter-spacing: -0.005em; font-variant-numeric: lining-nums; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Top Bar Menyatu */
+        .font-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600;
+            letter-spacing: -0.005em;
+            font-variant-numeric: lining-nums;
+        }
+
+        /* Sembunyikan scrollbar pada sidebar (tetap bisa di-scroll jika layar pendek) */
+        .sb-scroll::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+        .sb-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Top Bar Fixed */
         .app-topbar {
-            position: sticky;
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 40;
             height: 56px;
-            background-color: #131211;
+            background-color: var(--shell);
         }
 
         .brand-monogram {
             width: 32px;
             height: 32px;
             border-radius: 9px;
-            background-color: rgba(198, 161, 91, 0.16);
-            border: 1px solid rgba(198, 161, 91, 0.5);
-            color: #E6C786;
+            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+            border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+            color: var(--gold-light);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -60,7 +83,7 @@
         }
 
         .brand-title {
-            color: #F3DFB5;
+            color: var(--gold-pale);
             font-size: 20px;
             line-height: 1;
             letter-spacing: 0.02em;
@@ -95,24 +118,24 @@
         }
 
         .role-pill {
-            background-color: rgba(198, 161, 91, 0.16);
-            border: 1px solid rgba(198, 161, 91, 0.42);
-            color: #F3DFB5;
+            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+            border: 1px solid color-mix(in srgb, var(--gold) 42%, transparent);
+            color: var(--gold-pale);
             border-radius: 8px;
             padding: 6px 12px;
         }
         .role-pill:hover {
-            background-color: rgba(198, 161, 91, 0.25);
+            background-color: color-mix(in srgb, var(--gold) 28%, transparent);
         }
 
-        /* Sidebar Solid Full Height */
+        /* Sidebar Fixed Solid Full Height */
         aside[data-app-sidebar] {
             position: fixed;
             top: 56px;
             bottom: 0;
             left: 0;
             z-index: 35;
-            background-color: #131211;
+            background-color: var(--shell);
             color: #d6d3d1;
             display: flex;
             flex-direction: column;
@@ -128,7 +151,7 @@
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            padding: 0.58rem 0.85rem;
+            padding: 0.45rem 0.85rem;
             border-radius: 0.75rem;
             color: #d6d3d1;
             font-weight: 500;
@@ -140,10 +163,10 @@
         }
 
         .sb-link-active {
-            background: linear-gradient(135deg, #C6A15B 0%, #A37E3C 100%) !important;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%) !important;
             color: #141210 !important;
             font-weight: 600 !important;
-            box-shadow: 0 6px 16px -4px rgba(198, 161, 91, 0.35);
+            box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--gold) 40%, transparent);
         }
         .sb-link-active svg {
             color: #141210 !important;
@@ -154,9 +177,9 @@
             font-size: 10px;
             padding: 2px 7px;
             border-radius: 6px;
-            background-color: rgba(198, 161, 91, 0.14);
-            border: 1px solid rgba(198, 161, 91, 0.35);
-            color: #E6C786;
+            background-color: color-mix(in srgb, var(--gold) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+            color: var(--gold-light);
             flex-shrink: 0;
         }
 
@@ -164,9 +187,9 @@
             width: 34px;
             height: 34px;
             border-radius: 9999px;
-            background-color: rgba(198, 161, 91, 0.16);
-            border: 1px solid rgba(198, 161, 91, 0.45);
-            color: #F3DFB5;
+            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
+            border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+            color: var(--gold-pale);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -176,11 +199,19 @@
             flex-shrink: 0;
         }
 
-        /* Kanvas Utama (Native Window Scroll) */
+        /* Kanvas Utama Terkunci (Scroll hanya terjadi di dalam panel ini) */
         .workspace-shell {
-            background-color: #FAF9F6;
+            position: fixed;
+            top: 56px;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            background-color: var(--canvas);
             color: #1C1917;
-            min-height: calc(100vh - 56px);
         }
 
         /* Desktop: Expanded (252px) vs Mini Icon-Only (72px) */
@@ -189,24 +220,10 @@
                 border-top-left-radius: 20px;
             }
 
-            /* Lengkungan pojok kiri atas tetap terkunci meski halaman di-scroll */
-            .workspace-corner-mask {
-                position: fixed;
-                top: 56px;
-                width: 20px;
-                height: 20px;
-                z-index: 36;
-                pointer-events: none;
-                background: radial-gradient(circle at 20px 20px, transparent 20px, #131211 20.5px);
-            }
-
             html[data-sidebar="open"] aside[data-app-sidebar] {
                 width: 252px;
             }
             html[data-sidebar="open"] .workspace-shell {
-                margin-left: 252px;
-            }
-            html[data-sidebar="open"] .workspace-corner-mask {
                 left: 252px;
             }
             html[data-sidebar="open"] .sb-mini-only {
@@ -217,9 +234,6 @@
                 width: 72px;
             }
             html[data-sidebar="mini"] .workspace-shell {
-                margin-left: 72px;
-            }
-            html[data-sidebar="mini"] .workspace-corner-mask {
                 left: 72px;
             }
             html[data-sidebar="mini"] .sb-full-only {
@@ -255,12 +269,11 @@
 
         /* Mobile Drawer */
         @media (max-width: 767px) {
-            .workspace-corner-mask,
             .sb-mini-only {
                 display: none !important;
             }
             .workspace-shell {
-                margin-left: 0;
+                left: 0;
                 border-top-left-radius: 16px;
                 border-top-right-radius: 16px;
             }
@@ -277,59 +290,22 @@
             }
         }
 
-        /* ===== Tema warna (sama untuk admin, resepsionis, dan tamu) ===== */
-        :root {
-            --shell: #131211;
-            --canvas: #F2E9D8;
-            --gold: #C6A15B;
-            --gold-dark: #A37E3C;
-            --gold-light: #E6C786;
-            --gold-pale: #F3DFB5;
-        }
-
-        html, body { background-color: var(--shell); }
-        .app-topbar { background-color: var(--shell); }
-        aside[data-app-sidebar] { background-color: var(--shell); }
-        .sb-footer { background-color: var(--shell) !important; }
-        .workspace-shell { background-color: var(--canvas); }
-        .workspace-corner-mask {
-            background: radial-gradient(circle at 20px 20px, transparent 20px, var(--shell) 20.5px);
-        }
-        .brand-monogram {
-            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
-            border-color: color-mix(in srgb, var(--gold) 50%, transparent);
-            color: var(--gold-light);
-        }
-        .brand-title { color: var(--gold-pale); }
-        .role-pill {
-            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
-            border-color: color-mix(in srgb, var(--gold) 42%, transparent);
-            color: var(--gold-pale);
-        }
-        .role-pill:hover { background-color: color-mix(in srgb, var(--gold) 28%, transparent); }
-        .sb-link-active {
-            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%) !important;
-            box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--gold) 40%, transparent);
-        }
-        .sb-public-badge {
-            background-color: color-mix(in srgb, var(--gold) 14%, transparent);
-            border-color: color-mix(in srgb, var(--gold) 35%, transparent);
-            color: var(--gold-light);
-        }
-        .sb-avatar {
-            background-color: color-mix(in srgb, var(--gold) 16%, transparent);
-            border-color: color-mix(in srgb, var(--gold) 45%, transparent);
-            color: var(--gold-pale);
-        }
-
         /* Mode Cetak Laporan */
         @media print {
-            html, body, .workspace-shell {
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
                 background: #ffffff !important;
-                margin-left: 0 !important;
+            }
+            .workspace-shell {
+                position: static !important;
+                inset: auto !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
                 border-radius: 0 !important;
             }
-            .app-topbar, aside[data-app-sidebar], .workspace-corner-mask {
+            .app-topbar, aside[data-app-sidebar] {
                 display: none !important;
             }
         }
@@ -347,7 +323,7 @@
       x-init="setTimeout(() => ready = true, 60)"
       class="antialiased">
 
-    <!-- Unified Sticky Top Bar -->
+    <!-- Unified Fixed Top Bar -->
     <header class="app-topbar px-4 lg:px-6 flex items-center justify-between gap-4">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <a href="{{ route('dashboard') }}" title="Svara Hotel & Suites" class="flex items-center gap-2.5 shrink-0">
@@ -365,7 +341,6 @@
                     <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
                 </svg>
             </button>
-
         </div>
 
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -406,8 +381,8 @@
            :style="ready ? 'transition: width 0.2s ease-out, transform 0.2s ease-out;' : ''">
 
         <!-- Menu Navigasi -->
-        <nav @click="if (window.innerWidth < 768) setSidebar(false)" class="sb-nav flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3 pb-4 space-y-1 text-[13px]">
-            <p class="sb-section-label px-3 pb-1.5 text-[10px] font-medium tracking-wider text-stone-500">
+        <nav @click="if (window.innerWidth < 768) setSidebar(false)" class="sb-nav sb-scroll flex-1 min-h-0 overflow-y-auto px-3.5 pt-2 pb-3 space-y-0.5 text-[13px]">
+            <p class="sb-section-label px-3 pb-1 text-[10px] font-medium tracking-wider text-stone-500">
                 <span class="sb-full-only">Menu Utama</span>
                 <span class="sb-mini-only">Utama</span>
             </p>
@@ -431,8 +406,8 @@
             </a>
 
             @can('operasional-frontdesk')
-                <div class="sb-divider" style="margin-top: 14px; padding-top: 14px;">
-                    <p class="sb-section-label px-3 pb-1.5 text-[10px] font-medium tracking-wider text-stone-500 whitespace-nowrap">
+                <div class="sb-divider" style="margin-top: 10px; padding-top: 10px;">
+                    <p class="sb-section-label px-3 pb-1 text-[10px] font-medium tracking-wider text-stone-500 whitespace-nowrap">
                         <span class="sb-full-only">Operasional Hotel</span>
                         <span class="sb-mini-only">Hotel</span>
                     </p>
@@ -458,8 +433,8 @@
             @endcan
 
             @if(auth()->user()->can('kelola-master-kamar') || auth()->user()->can('kelola-pengguna'))
-                <div class="sb-divider" style="margin-top: 14px; padding-top: 14px;">
-                    <p class="sb-section-label px-3 pb-1.5 text-[10px] font-medium tracking-wider text-stone-500 whitespace-nowrap">
+                <div class="sb-divider" style="margin-top: 10px; padding-top: 10px;">
+                    <p class="sb-section-label px-3 pb-1 text-[10px] font-medium tracking-wider text-stone-500 whitespace-nowrap">
                         <span class="sb-full-only">Master Data</span>
                         <span class="sb-mini-only">Master</span>
                     </p>
@@ -497,8 +472,8 @@
                 @endcan
             @endif
 
-            <div class="sb-divider" style="margin-top: 14px; padding-top: 14px;">
-                <p class="sb-section-label px-3 pb-1.5 text-[10px] font-medium tracking-wider text-stone-500 whitespace-nowrap">
+            <div class="sb-divider" style="margin-top: 10px; padding-top: 10px;">
+                <p class="sb-section-label px-3 pb-1 text-[10px] font-medium tracking-wider text-stone-500 whitespace-nowrap">
                     <span class="sb-full-only">Portal Tamu</span>
                     <span class="sb-mini-only">Portal</span>
                 </p>
@@ -518,7 +493,7 @@
         </nav>
 
         <!-- Utilitas & Identitas Akun di Dasar Sidebar -->
-        <div class="sb-footer px-3.5 py-3.5 sb-divider space-y-1 text-[13px] shrink-0" style="background-color: #131211;">
+        <div class="sb-footer px-3.5 py-3 sb-divider space-y-0.5 text-[13px] shrink-0" style="background-color: var(--shell);">
             <a href="{{ route('profile.edit') }}"
                title="Pengaturan Profil"
                class="sb-link whitespace-nowrap {{ request()->routeIs('profile.*') ? 'sb-link-active' : '' }}">
@@ -544,7 +519,7 @@
 
             <!-- Profil Pengguna -->
             <div class="sb-profile-row sb-divider flex items-center gap-3 px-1.5"
-                 style="margin-top: 10px; padding-top: 12px;"
+                 style="margin-top: 8px; padding-top: 10px;"
                  title="{{ auth()->user()->name }} ({{ auth()->user()->getRoleNames()->first() ?? 'User' }})">
                 <div class="sb-avatar">
                     {{ substr(auth()->user()->name, 0, 2) }}
@@ -557,14 +532,10 @@
         </div>
     </aside>
 
-    <!-- Masker Lengkungan Pojok Kiri Atas (Tetap Utuh Saat Halaman Di-Scroll) -->
-    <div class="workspace-corner-mask"
-         :style="ready ? 'transition: left 0.2s ease-out;' : ''"></div>
-
-    <!-- Kanvas Konten Utama (Scroll Bawaan Browser Aktif Penuh) -->
+    <!-- Kanvas Konten Utama (Terkunci & Scroll Independen) -->
     <div class="workspace-shell"
-         :style="ready ? 'transition: margin-left 0.2s ease-out;' : ''">
-        <main class="p-6 lg:p-8 w-full">
+         :style="ready ? 'transition: left 0.2s ease-out;' : ''">
+        <main class="p-6 lg:p-8 w-full min-w-0">
             {{ $slot ?? '' }}
             @yield('content')
         </main>

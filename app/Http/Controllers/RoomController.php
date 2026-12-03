@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Room;
 use App\Models\RoomType;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class RoomController extends Controller
 {
@@ -53,21 +57,13 @@ class RoomController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'room_number' => ['required', 'string', 'max:20', 'unique:rooms,room_number'],
-            'room_type_id' => ['required', 'exists:room_types,id'],
-            'floor' => ['required', 'integer', 'min:1', 'max:99'],
-            // Unit baru tidak boleh langsung "terisi"; status itu diatur otomatis saat check-in.
-            'status' => ['nullable', 'in:tersedia,maintenance'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ], [
-            'status.in' => 'Status unit kamar hanya boleh Tersedia atau Maintenance.',
-        ]);
+        $validated = $this->validateRoomRequest($request);
 
         $payload = [
             'room_number' => $validated['room_number'],
             'room_type_id' => $validated['room_type_id'],
             'floor' => $validated['floor'],
+            // Unit baru tidak boleh langsung "terisi"; status itu diatur otomatis saat check-in.
             'status' => $validated['status'] ?? 'tersedia',
         ];
 
@@ -106,21 +102,13 @@ class RoomController extends Controller
 
     public function update(Request $request, Room $room)
     {
-        $validated = $request->validate([
-            'room_number' => ['required', 'string', 'max:20', Rule::unique('rooms', 'room_number')->ignore($room->id)],
-            'room_type_id' => ['required', 'exists:room_types,id'],
-            'floor' => ['required', 'integer', 'min:1', 'max:99'],
-            // Jika kosong (mis. unit sedang in-house), status lama dipertahankan.
-            'status' => ['nullable', 'in:tersedia,maintenance'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ], [
-            'status.in' => 'Status unit kamar hanya boleh Tersedia atau Maintenance.',
-        ]);
+        $validated = $this->validateRoomRequest($request, $room);
 
         $payload = [
             'room_number' => $validated['room_number'],
             'room_type_id' => $validated['room_type_id'],
             'floor' => $validated['floor'],
+            // Jika kosong (mis. unit sedang in-house), status lama dipertahankan.
             'status' => $validated['status'] ?? $room->status,
         ];
 
@@ -138,18 +126,84 @@ class RoomController extends Controller
             ->with('success', 'Data Kamar ' . $room->room_number . ' berhasil diperbarui.');
     }
 
-    public function destroy(Room $room)
+    public function destroy(Room $room): RedirectResponse
     {
-        if ($room->status === 'terisi' || $room->reservations()->whereIn('status', ['pending', 'confirmed', 'checked_in'])->exists()) {
-            return back()->withErrors([
-                'delete' => 'Kamar ' . $room->room_number . ' tidak dapat dihapus karena sedang terisi atau memiliki jadwal reservasi aktif.',
-            ]);
-        }
+        Gate::authorize('kelola-master-kamar');
 
-        $roomNumber = $room->room_number;
-        $room->delete();
+        $roomNumber = trim((string) ($room->room_number ?? $room->number));
 
-        return redirect()->route('rooms.index')
-            ->with('success', 'Unit Kamar ' . $roomNumber . ' berhasil dihapus.');
+        DB::transaction(function () use ($room, $roomNumber) {
+            $lockedRoom = Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRoom->status === 'terisi') {
+                throw ValidationException::withMessages([
+                    'delete_room' => "Kamar {$roomNumber} sedang terisi tamu. Lakukan check-out terlebih dahulu sebelum menghapus unit.",
+                ])->errorBag('deleteRoom');
+            }
+
+            $activeReservationsCount = $lockedRoom->reservations()
+                ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
+                ->count();
+
+            if ($activeReservationsCount > 0) {
+                throw ValidationException::withMessages([
+                    'delete_room' => "Kamar {$roomNumber} masih memiliki {$activeReservationsCount} reservasi aktif/mendatang. Batalkan atau pindahkan reservasi tersebut terlebih dahulu.",
+                ])->errorBag('deleteRoom');
+            }
+
+            $totalHistoryCount = $lockedRoom->reservations()->count();
+
+            if ($totalHistoryCount > 0) {
+                throw ValidationException::withMessages([
+                    'delete_room' => "Kamar {$roomNumber} memiliki {$totalHistoryCount} riwayat transaksi dan tidak dapat dihapus permanen demi keutuhan laporan. Ubah status unit menjadi Maintenance jika kamar tidak beroperasi.",
+                ])->errorBag('deleteRoom');
+            }
+
+            $lockedRoom->delete();
+        });
+
+        return redirect()
+            ->route('rooms.index')
+            ->with('success', "Unit Kamar {$roomNumber} berhasil dihapus secara permanen.");
+    }
+
+    private function validateRoomRequest(Request $request, ?Room $room = null): array
+    {
+        $floor = (int) $request->input('floor');
+
+        return $request->validate([
+            'floor' => ['required', 'integer', 'min:1', 'max:10'],
+            'room_number' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('rooms', 'room_number')->ignore($room?->id),
+                function (string $attribute, mixed $value, \Closure $fail) use ($floor) {
+                    if ($floor < 1 || $floor > 10) {
+                        return;
+                    }
+
+                    $prefix = (string) $floor;
+                    $number = trim((string) $value);
+
+                    // Lantai 1-9: 3 digit (101-999), Lantai 10: 4 digit (1001-1099)
+                    if (! preg_match('/^' . preg_quote($prefix, '/') . '(0[1-9]|[1-9]\d)$/', $number)) {
+                        if ($floor === 10) {
+                            $fail('Nomor kamar untuk Lantai 10 harus 4 digit dengan awalan 10 (contoh: 1001–1099).');
+                        } else {
+                            $fail("Nomor kamar untuk Lantai {$floor} harus 3 digit dengan awalan {$prefix} (contoh: {$prefix}01–{$prefix}99).");
+                        }
+                    }
+                },
+            ],
+            'room_type_id' => ['required', 'exists:room_types,id'],
+            'status' => ['nullable', 'in:tersedia,maintenance'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'floor.min' => 'Lokasi lantai minimal Lantai 1.',
+            'floor.max' => 'Lokasi lantai maksimal sampai Lantai 10.',
+            'room_number.unique' => 'Nomor kamar tersebut sudah terdaftar pada unit lain.',
+            'status.in' => 'Status unit kamar hanya boleh Tersedia atau Maintenance.',
+        ]);
     }
 }

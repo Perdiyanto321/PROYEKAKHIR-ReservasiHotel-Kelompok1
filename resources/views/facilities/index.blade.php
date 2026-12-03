@@ -114,40 +114,87 @@
                 <thead>
                     <tr class="bg-stone-50/70 border-b border-stone-200 text-left text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                         <th class="px-5 py-3 w-12">No</th>
-                        <th class="px-5 py-3">Nama Fasilitas</th>
-                        <th class="px-5 py-3">Biaya Tambahan / Malam</th>
+                        <th class="px-5 py-3" style="min-width: 13rem;">Nama Fasilitas</th>
+                        <th class="px-5 py-3" style="width: 12.5rem;">Biaya Tambahan / Malam</th>
                         <th class="px-5 py-3">Dipakai Tipe Kamar</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th class="px-5 py-3 text-right" style="width: 11.5rem;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @foreach($facilities as $facility)
-                        <tr x-data="{ editing: false }" class="hover:bg-stone-50/50 transition">
-                            <td class="px-5 py-3.5 text-stone-400 tabular-nums">{{ $loop->iteration }}</td>
-
-                            <td class="px-5 py-3.5">
-                                <span x-show="!editing" class="font-medium text-stone-900">{{ $facility->name }}</span>
-
-                                <form x-show="editing" style="display: none;" method="POST" action="{{ route('facilities.update', $facility) }}" class="flex items-center gap-2">
-                                    @csrf @method('PUT')
-                                    <input type="text" name="name" value="{{ $facility->name }}" maxlength="100" required
-                                           class="w-full max-w-xs rounded-lg border-stone-300 text-sm focus:border-amber-800 focus:ring-amber-800">
-                                    <input type="number" name="additional_price" value="{{ (int) $facility->additional_price }}" min="0" step="1000"
-                                           title="Biaya tambahan per malam (Rp)"
-                                           class="w-36 rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
-                                    <button type="submit" class="px-3 py-2 rounded-lg bg-[#181512] text-amber-50 text-xs font-semibold hover:bg-stone-900 transition">Simpan</button>
-                                    <button type="button" @click="editing = false" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">Batal</button>
+                        <tr x-data="{
+                                editing: false,
+                                editName: @js($facility->name),
+                                editPrice: {{ (int) $facility->additional_price }},
+                                startEdit() {
+                                    this.editName = @js($facility->name);
+                                    this.editPrice = {{ (int) $facility->additional_price }};
+                                    this.editing = true;
+                                    this.$nextTick(() => this.$refs.nameInput?.focus());
+                                },
+                                cancelEdit() {
+                                    this.editName = @js($facility->name);
+                                    this.editPrice = {{ (int) $facility->additional_price }};
+                                    this.editing = false;
+                                }
+                            }"
+                            :style="editing ? 'background-color: rgba(254, 243, 199, 0.35);' : ''"
+                            class="hover:bg-stone-50/50 transition">
+                            <!-- Kolom 1: Nomor & Form Tersembunyi -->
+                            <td class="px-5 py-3.5 text-stone-400 tabular-nums">
+                                {{ $loop->iteration }}
+                                <form id="edit-facility-{{ $facility->id }}"
+                                      method="POST"
+                                      action="{{ route('facilities.update', $facility) }}"
+                                      class="hidden">
+                                    @csrf
+                                    @method('PUT')
                                 </form>
                             </td>
 
-                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap">
-                                @if((float) $facility->additional_price > 0)
-                                    <span class="font-semibold text-stone-900">+Rp {{ number_format($facility->additional_price, 0, ',', '.') }}</span>
-                                @else
-                                    <span class="text-xs text-stone-400">Termasuk (gratis)</span>
-                                @endif
+                            <!-- Kolom 2: Nama Fasilitas -->
+                            <td class="px-5 py-3.5">
+                                <span x-show="!editing" class="font-medium text-stone-900">{{ $facility->name }}</span>
+
+                                <input x-show="editing"
+                                       style="display: none;"
+                                       x-ref="nameInput"
+                                       type="text"
+                                       name="name"
+                                       form="edit-facility-{{ $facility->id }}"
+                                       x-model="editName"
+                                       maxlength="100"
+                                       required
+                                       @keydown.escape="cancelEdit()"
+                                       class="w-full rounded-lg border-stone-300 text-sm focus:border-amber-800 focus:ring-amber-800">
                             </td>
 
+                            <!-- Kolom 3: Biaya Tambahan / Malam -->
+                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap">
+                                <div x-show="!editing">
+                                    @if((float) $facility->additional_price > 0)
+                                        <span class="font-semibold text-stone-900">+Rp {{ number_format($facility->additional_price, 0, ',', '.') }}</span>
+                                    @else
+                                        <span class="text-xs text-stone-400">Termasuk (gratis)</span>
+                                    @endif
+                                </div>
+
+                                <div x-show="editing" style="display: none;" class="relative w-36">
+                                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-stone-400">Rp</span>
+                                    <input type="number"
+                                           name="additional_price"
+                                           form="edit-facility-{{ $facility->id }}"
+                                           x-model="editPrice"
+                                           min="0"
+                                           step="1000"
+                                           required
+                                           @keydown.escape="cancelEdit()"
+                                           title="Biaya tambahan per malam (Rp)"
+                                           class="w-full pl-9 pr-3 py-2 rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
+                                </div>
+                            </td>
+
+                            <!-- Kolom 4: Dipakai Tipe Kamar -->
                             <td class="px-5 py-3.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums {{ $facility->room_types_count > 0 ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-500' }}">
@@ -162,9 +209,12 @@
                                 </div>
                             </td>
 
-                            <td class="px-5 py-3.5">
-                                <div class="flex items-center justify-end gap-2">
-                                    <button type="button" @click="editing = true" x-show="!editing"
+                            <!-- Kolom 5: Aksi -->
+                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                <!-- Tombol Normal -->
+                                <div x-show="!editing" class="flex items-center justify-end gap-2">
+                                    <button type="button"
+                                            @click="startEdit()"
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 hover:bg-stone-100 transition">
                                         <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -182,6 +232,20 @@
                                             Hapus
                                         </button>
                                     </form>
+                                </div>
+
+                                <!-- Tombol Mode Edit -->
+                                <div x-show="editing" style="display: none;" class="flex items-center justify-end gap-2">
+                                    <button type="submit"
+                                            form="edit-facility-{{ $facility->id }}"
+                                            class="px-3 py-1.5 rounded-lg bg-[#181512] text-amber-50 text-xs font-semibold hover:bg-stone-900 transition">
+                                        Simpan
+                                    </button>
+                                    <button type="button"
+                                            @click="cancelEdit()"
+                                            class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+                                        Batal
+                                    </button>
                                 </div>
                             </td>
                         </tr>

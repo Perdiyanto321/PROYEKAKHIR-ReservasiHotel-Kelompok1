@@ -10,7 +10,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-
+use Illuminate\Validation\ValidationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 class RoomTypeController extends Controller
 {
     public function index()
@@ -140,21 +145,63 @@ class RoomTypeController extends Controller
             ->with('success', 'Perubahan tipe kamar "' . $roomType->name . '" berhasil disimpan.');
     }
 
-    public function destroy(RoomType $roomType)
+    public function destroy(RoomType $roomType): RedirectResponse
     {
-        if ($roomType->rooms()->exists()) {
-            return back()->withErrors([
-                'delete' => 'Tipe kamar "' . $roomType->name . '" tidak dapat dihapus karena masih memiliki unit kamar terdaftar.',
-            ]);
+        Gate::authorize('kelola-master-kamar');
+
+        $typeName = $roomType->name;
+        $imagePath = $roomType->image;
+
+        DB::transaction(function () use ($roomType, $typeName) {
+            $lockedType = RoomType::whereKey($roomType->id)->lockForUpdate()->firstOrFail();
+
+            $roomsCount = $lockedType->rooms()->count();
+
+            if ($roomsCount > 0) {
+                throw ValidationException::withMessages([
+                    'delete_room_type' => "Tipe kamar \"{$typeName}\" masih memiliki {$roomsCount} unit kamar terdaftar. Hapus atau pindahkan seluruh unit kamar tersebut terlebih dahulu.",
+                ])->errorBag('deleteRoomType');
+            }
+
+            if (Schema::hasColumn('reservations', 'room_type_id')) {
+                $reservationsCount = DB::table('reservations')
+                    ->where('room_type_id', $lockedType->id)
+                    ->count();
+
+                if ($reservationsCount > 0) {
+                    throw ValidationException::withMessages([
+                        'delete_room_type' => "Tipe kamar \"{$typeName}\" masih tercatat pada {$reservationsCount} data reservasi sehingga tidak dapat dihapus demi keutuhan laporan.",
+                    ])->errorBag('deleteRoomType');
+                }
+            }
+
+            $lockedType->facilities()->detach();
+            $lockedType->delete();
+        });
+
+        // Hapus file foto lokal khusus unggahan user (abaikan foto bawaan seeder & filesystem read-only)
+        if (! empty($imagePath) && ! Str::startsWith($imagePath, ['http://', 'https://'])) {
+            $defaultFiles = [
+                'Deluxe Garden View.png',
+                'Executive Svara.png',
+                'Superior King Room.png',
+            ];
+
+            if (! in_array(basename($imagePath), $defaultFiles, true)) {
+                try {
+                    $fullPath = public_path(ltrim($imagePath, '/'));
+                    if (File::exists($fullPath)) {
+                        File::delete($fullPath);
+                    }
+                } catch (\Throwable) {
+                    // Abaikan jika environment deployment bersifat read-only
+                }
+            }
         }
 
-        $this->deleteLocalImageIfNeeded($roomType->image);
-
-        $roomType->facilities()->detach();
-        $roomType->delete();
-
-        return redirect()->route('room-types.index')
-            ->with('success', 'Tipe kamar berhasil dihapus.');
+        return redirect()
+            ->route('room-types.index')
+            ->with('success', "Tipe kamar \"{$typeName}\" berhasil dihapus secara permanen.");
     }
 
     private function canUsePublicStorage(): bool
