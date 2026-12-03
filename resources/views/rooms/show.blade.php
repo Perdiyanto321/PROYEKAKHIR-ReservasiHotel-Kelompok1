@@ -28,11 +28,11 @@
     @endcan
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- KOLOM KIRI: Status Operasional & Riwayat Hunian (7 Kolom) -->
-    <div class="lg:col-span-7 space-y-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <!-- KOLOM KIRI: Status Operasional & Riwayat Hunian (6 Kolom) -->
+    <div class="lg:col-span-6 space-y-6">
         <!-- Kartu Identitas & Kontrol Status Unit -->
-        <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="svara-card overflow-hidden">
             <div class="p-6 sm:p-7 border-b border-stone-200 flex flex-wrap items-start justify-between gap-4 bg-stone-50/40">
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Nomor Unit Kamar</p>
@@ -125,22 +125,28 @@
             </div>
 
             @can('kelola-master-kamar')
-                <div class="px-6 sm:px-7 py-4 bg-stone-50/70 border-t border-stone-200 flex items-center justify-between">
+                <div class="px-6 sm:px-7 py-4 bg-stone-50/70 border-t border-stone-200 flex items-center justify-between gap-4">
                     <span class="text-xs text-stone-400">Hapus unit jika sudah tidak beroperasi</span>
-                    <form action="{{ route('rooms.destroy', $room) }}" method="POST"
-                          onsubmit="return confirm('Hapus permanen unit Kamar {{ $room->room_number }}?')">
-                        @csrf @method('DELETE')
-                        <button type="submit"
-                                class="px-3.5 py-1.5 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">
-                            Hapus Unit
-                        </button>
-                    </form>
+                    <button
+                        type="button"
+                        x-data
+                        @click="$dispatch('open-delete-room', {
+                            id: {{ $room->id }},
+                            number: @js($room->room_number),
+                            floor: @js($room->floor),
+                            type: @js($roomType->name ?? '-'),
+                            actionUrl: @js(route('rooms.destroy', $room))
+                        })"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition"
+                    >
+                        Hapus Unit
+                    </button>
                 </div>
             @endcan
         </div>
 
         <!-- Riwayat Reservasi pada Kamar Ini -->
-        <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+        <div class="svara-card overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-200">
                 <h3 class="text-sm font-semibold text-stone-900">Riwayat Reservasi Unit Ini</h3>
                 <p class="text-xs text-stone-500 mt-0.5">12 transaksi terakhir pada Kamar {{ $room->room_number }}</p>
@@ -184,13 +190,13 @@
         </div>
     </div>
 
-    <!-- KOLOM KANAN: Kartu Visual Tipe Kamar (5 Kolom) -->
-    <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl overflow-hidden lg:sticky lg:top-24">
-        <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
-            <img src="{{ $roomType->cover_url }}"
+    <!-- KOLOM KANAN: Kartu Visual Tipe Kamar (6 Kolom) -->
+    <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
+        <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
+            <img src="{{ $roomType->photo_url }}"
                  alt="{{ $roomType->name }}"
                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
-                 class="w-full h-full object-cover">
+                 class="absolute inset-0 w-full h-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
 
             <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
@@ -249,4 +255,8 @@
         </div>
     </div>
 </div>
+
+@can('kelola-master-kamar')
+    @include('rooms._delete-modal')
+@endcan
 @endsection

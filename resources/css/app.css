@@ -54,3 +54,93 @@ html {
     bottom: -20px;
     background: radial-gradient(circle at 0 100%, transparent 20px, #FAF8F5 20.5px);
 }
+
+/* =====================================================================
+   SVARA - Sistem kartu (khusus tampilan)
+   Kartu konten memakai krem hangat + aksen emas tipis, kartu statistik
+   memakai nuansa warna per jenis data, supaya tidak putih polos.
+   ===================================================================== */
+@layer components {
+    .svara-card {
+        position: relative;
+        background: linear-gradient(180deg, #fffdf8 0%, #fbf4e6 100%);
+        border: 1px solid #e4d5b5;
+        border-radius: 1.25rem;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 32px -22px rgba(74, 50, 12, 0.45);
+    }
+    .svara-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 1.25rem;
+        right: 1.25rem;
+        height: 2px;
+        border-radius: 0 0 2px 2px;
+        background: linear-gradient(90deg, transparent, var(--gold, #C6A15B), transparent);
+        opacity: 0.75;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* Pita judul di dalam kartu */
+    .svara-card-head {
+        background: linear-gradient(90deg, rgba(198, 161, 91, 0.16), rgba(198, 161, 91, 0.04));
+        border-bottom: 1px solid #ead9b3;
+    }
+    .svara-card-foot {
+        background: rgba(198, 161, 91, 0.08);
+        border-top: 1px solid #ead9b3;
+    }
+
+    /* Kotak kecil di dalam kartu */
+    .svara-tile {
+        background: rgba(198, 161, 91, 0.09);
+        border: 1px solid #ecdcb8;
+        border-radius: 0.9rem;
+    }
+
+    /* Kartu statistik */
+    .svara-stat {
+        --st-a: #fffaf0;
+        --st-c: #f8e8bf;
+        --st-b: #ecd596;
+        --st-chip: #b7791f;
+        position: relative;
+        overflow: hidden;
+        border-radius: 1.25rem;
+        border: 1px solid var(--st-b);
+        background: linear-gradient(135deg, var(--st-a) 0%, var(--st-c) 100%);
+        box-shadow: 0 14px 30px -22px rgba(40, 30, 10, 0.55);
+    }
+    .svara-stat-amber { --st-a: #fffaf0; --st-c: #f8e8bf; --st-b: #ecd596; --st-chip: #b7791f; }
+    .svara-stat-rose { --st-a: #fff7f4; --st-c: #fadcd2; --st-b: #f0bfb1; --st-chip: #c0503c; }
+    .svara-stat-emerald { --st-a: #f5fbf6; --st-c: #d6ecdb; --st-b: #b3d9bb; --st-chip: #2f7d4f; }
+    .svara-stat-sky { --st-a: #f4f9fd; --st-c: #d4e7f5; --st-b: #b2d1e9; --st-chip: #2d6a9a; }
+    .svara-stat-stone { --st-a: #faf7f1; --st-c: #e9e1d0; --st-b: #d8cdb4; --st-chip: #6b5d48; }
+
+    .svara-stat-link { display: block; transition: box-shadow 0.2s ease; }
+    .svara-stat-link:hover .svara-stat { box-shadow: 0 18px 34px -20px rgba(40, 30, 10, 0.6); }
+    .svara-stat.is-active { box-shadow: 0 0 0 2px var(--st-chip), 0 14px 30px -22px rgba(40, 30, 10, 0.55); }
+
+    .svara-stat-chip {
+        width: 2.5rem;
+        height: 2.5rem;
+        flex-shrink: 0;
+        border-radius: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        background: var(--st-chip);
+        box-shadow: 0 10px 18px -10px var(--st-chip);
+    }
+    .svara-stat-mark {
+        position: absolute;
+        right: -0.6rem;
+        bottom: -0.9rem;
+        color: var(--st-chip);
+        opacity: 0.1;
+        pointer-events: none;
+    }
+    .svara-stat-mark svg { width: 6.5rem; height: 6.5rem; stroke-width: 1.2; }
+}

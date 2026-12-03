@@ -46,10 +46,10 @@
             }
         }
      }"
-     class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+     class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
     <!-- KOLOM KIRI: Spesifikasi & Fasilitas (7 Kolom) -->
-    <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-6 sm:p-7 space-y-5">
+    <div class="lg:col-span-6 svara-card p-6 sm:p-7 space-y-5">
         <div class="pb-4 border-b border-stone-100">
             <h2 class="text-base font-semibold text-stone-900">
                 {{ $isEdit ? 'Perbarui Spesifikasi Tipe Kamar' : 'Informasi Tipe Kamar Baru' }}
@@ -152,19 +152,19 @@
     </div>
 
     <!-- KOLOM KANAN: Upload Foto Lokal & Live Card Preview (5 Kolom) -->
-    <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl overflow-hidden lg:sticky lg:top-24">
+    <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
         <div class="p-5 border-b border-stone-100">
             <h3 class="text-sm font-semibold text-stone-900">Foto Sampul Tipe Kamar</h3>
             <p class="text-xs text-stone-500 mt-0.5">Format JPG, PNG, atau WEBP (maks. 2 MB). Tersimpan lokal di server.</p>
         </div>
 
         <!-- Live Preview Card -->
-        <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
+        <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
             <img src="{{ $initialPreview }}"
                  :src="previewUrl"
                  x-on:error="handleImageError()"
                  alt="Pratinjau Foto Kamar"
-                 class="w-full h-full object-cover transition-all duration-300">
+                 class="absolute inset-0 w-full h-full object-cover transition-all duration-300">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
 
             <div class="absolute top-3 left-3">

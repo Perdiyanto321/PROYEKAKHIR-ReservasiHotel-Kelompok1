@@ -51,16 +51,16 @@
 @else
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Kartu Filter: Perlu Konfirmasi -->
-        <a href="{{ route('reservations.index', ['status' => 'pending']) }}" class="block group">
-            <div class="h-full bg-white border {{ request('status') === 'pending' ? 'border-amber-500 ring-1 ring-amber-400/40' : 'border-stone-200 group-hover:border-amber-400' }} rounded-2xl p-5 flex flex-col justify-between transition-colors">
+        <a href="{{ route('reservations.index', ['status' => 'pending']) }}" class="svara-stat-link h-full">
+            <div class="h-full svara-stat svara-stat-amber {{ request('status') === 'pending' ? 'is-active' : '' }} p-5 flex flex-col justify-between">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[13px] font-medium text-stone-600 truncate">Perlu Konfirmasi</p>
+                        <p class="text-[13px] font-semibold text-stone-700 truncate">Perlu Konfirmasi</p>
                         <p class="mt-2.5 text-xl sm:text-2xl font-bold tracking-tight text-stone-900 tabular-nums leading-tight whitespace-nowrap">
                             {{ $pulse['pending'] }} Booking
                         </p>
                     </div>
-                    <div class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <div class="svara-stat-chip">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                         </svg>
@@ -102,16 +102,16 @@
         </x-stat-card>
 
         <!-- Kartu Filter: Tamu In-House -->
-        <a href="{{ route('reservations.index', ['status' => 'checked_in']) }}" class="block group">
-            <div class="h-full bg-white border {{ request('status') === 'checked_in' ? 'border-emerald-500 ring-1 ring-emerald-400/40' : 'border-stone-200 group-hover:border-emerald-400' }} rounded-2xl p-5 flex flex-col justify-between transition-colors">
+        <a href="{{ route('reservations.index', ['status' => 'checked_in']) }}" class="svara-stat-link h-full">
+            <div class="h-full svara-stat svara-stat-emerald {{ request('status') === 'checked_in' ? 'is-active' : '' }} p-5 flex flex-col justify-between">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[13px] font-medium text-stone-600 truncate">Tamu In-House</p>
+                        <p class="text-[13px] font-semibold text-stone-700 truncate">Tamu In-House</p>
                         <p class="mt-2.5 text-xl sm:text-2xl font-bold tracking-tight text-stone-900 tabular-nums leading-tight whitespace-nowrap">
                             {{ $pulse['in_house'] }} Kamar
                         </p>
                     </div>
-                    <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <div class="svara-stat-chip">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
                         </svg>
@@ -155,7 +155,7 @@
 @endif
 
 <!-- 2. Container Utama: Pencarian, Status Tabs, & Tabel Presisi -->
-<div class="bg-white border border-stone-200 rounded-xl overflow-hidden">
+<div class="svara-card overflow-hidden">
     <!-- Toolbar Pencarian & CTA -->
     <div class="p-5 border-b border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <form method="GET" action="{{ route('reservations.index') }}" class="flex items-center gap-2 w-full md:max-w-md">

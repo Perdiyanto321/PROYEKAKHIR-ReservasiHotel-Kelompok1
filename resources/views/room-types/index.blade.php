@@ -52,7 +52,7 @@
 </div>
 
 <!-- Header Bar -->
-<div class="bg-white border border-stone-200 rounded-xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="svara-card p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
         <h2 class="text-base font-semibold text-stone-900">Daftar Tipe Kamar & Paket Fasilitas</h2>
         <p class="text-xs text-stone-500 mt-0.5">Unggah foto lokal pada setiap tipe kamar agar tampil optimal di Katalog Tamu dan Detail Reservasi.</p>
@@ -74,18 +74,18 @@
 
 <!-- Grid Kartu Tipe Kamar -->
 @if($roomTypes->isEmpty())
-    <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center">
+    <div class="svara-card p-12 text-center">
         <p class="text-sm font-semibold text-stone-800">Belum ada data tipe kamar.</p>
         <p class="text-xs text-stone-500 mt-1">Tambahkan tipe kamar pertama untuk mulai mengelola unit dan tarif hotel.</p>
     </div>
 @else
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($roomTypes as $type)
-            <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col justify-between transition hover:border-stone-300">
+            <div class="svara-card overflow-hidden flex flex-col justify-between transition hover:border-stone-300">
                 <div>
                     <!-- Foto Sampul Tipe Kamar -->
                     <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
-                        <img src="{{ $type->cover_url }}"
+                        <img src="{{ $type->photo_url }}"
                              alt="{{ $type->name }}"
                              onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';"
                              class="w-full h-full object-cover">
@@ -173,19 +173,35 @@
                         <span>Edit & Unggah Foto</span>
                     </a>
 
-                    <form action="{{ route('room-types.destroy', $type) }}" method="POST"
-                          onsubmit="return confirm('Hapus tipe kamar {{ $type->name }}?')">
-                        @csrf @method('DELETE')
-                        <button type="submit"
-                                @disabled($type->rooms_count > 0)
-                                title="{{ $type->rooms_count > 0 ? 'Tidak dapat dihapus karena masih memiliki unit kamar' : 'Hapus tipe kamar' }}"
-                                class="px-3 py-2 rounded-lg border text-xs font-semibold transition {{ $type->rooms_count > 0 ? 'border-stone-200 bg-stone-100 text-stone-400 cursor-not-allowed' : 'border-rose-200 bg-white text-rose-700 hover:bg-rose-50' }}">
+                    @if($type->rooms_count > 0)
+                        <button type="button"
+                                disabled
+                                title="Tidak dapat dihapus karena masih memiliki {{ $type->rooms_count }} unit kamar"
+                                class="px-3 py-2 rounded-lg border border-stone-200 bg-stone-100 text-stone-400 text-xs font-semibold cursor-not-allowed">
                             Hapus
                         </button>
-                    </form>
+                    @else
+                        <button type="button"
+                                x-data
+                                @click="$dispatch('open-delete-room-type', {
+                                    id: {{ $type->id }},
+                                    name: @js($type->name),
+                                    rate: @js('Rp ' . number_format($type->nightly_rate, 0, ',', '.')),
+                                    capacity: @js($type->capacity . ' Tamu'),
+                                    actionUrl: @js(route('room-types.destroy', $type))
+                                })"
+                                title="Hapus tipe kamar"
+                                class="px-3 py-2 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    @endif
                 </div>
             </div>
         @endforeach
     </div>
 @endif
+
+@can('kelola-master-kamar')
+    @include('room-types._delete-modal')
+@endcan
 @endsection

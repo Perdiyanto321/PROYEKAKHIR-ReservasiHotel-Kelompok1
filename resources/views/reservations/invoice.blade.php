@@ -7,15 +7,15 @@
     @vite(['resources/css/app.css'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Manrope', sans-serif;
             background-color: #FAF9F6;
             color: #1C1917;
         }
         .font-editorial {
-            font-family: 'Instrument Serif', serif;
+            font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums;
         }
         @media print {
             @page {

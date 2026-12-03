@@ -1,6 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import StayInfo from '../Components/StayInfo.vue';
 
 const props = defineProps({
     roomTypes: {
@@ -32,7 +33,8 @@ const sortBy = ref('price_asc');
 const selectedSuite = ref(null);
 const selectedRoomId = ref('');
 
-const fallbackImg = 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80';
+const fallbackImg = '/images/rooms/svara-room.jpg';
+const hotelImg = '/images/hotel/hero.jpg';
 
 const normalizedSuites = computed(() =>
     props.roomTypes.map((type) => {
@@ -48,7 +50,7 @@ const normalizedSuites = computed(() =>
             facilities_total: Number(type.facilities_total || 0),
             rate: Number(type.nightly_rate ?? type.base_price ?? 0),
             capacity: Number(type.capacity || 2),
-            cover_url: type.cover_url || fallbackImg,
+            cover_url: type.photo_url || fallbackImg,
             available_count: availableCount,
             available_rooms: availableRooms,
             facilities: Array.isArray(type.facilities) ? type.facilities.map((f) => f.name) : [],
@@ -62,13 +64,7 @@ const allFacilities = computed(() => {
     return Array.from(set).sort();
 });
 
-const heroImage = computed(() => {
-    if (normalizedSuites.value.length === 0) {
-        return 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80';
-    }
-    const highest = [...normalizedSuites.value].sort((a, b) => b.rate - a.rate)[0];
-    return highest.cover_url;
-});
+const heroImage = computed(() => hotelImg);
 
 const totalAvailableUnits = computed(() =>
     normalizedSuites.value.reduce((acc, item) => acc + item.available_count, 0)
@@ -147,6 +143,13 @@ const bookingUrl = (suite) => {
     return query ? `/reservations/create?${query}` : '/reservations/create';
 };
 
+onMounted(() => {
+    const roomId = new URLSearchParams(window.location.search).get('room');
+    if (!roomId) return;
+    const target = normalizedSuites.value.find((s) => String(s.id) === roomId);
+    if (target) openSuiteModal(target);
+});
+
 const resetFilters = () => {
     search.value = '';
     capacityFilter.value = 'all';
@@ -160,24 +163,25 @@ const resetFilters = () => {
         <!-- 1. TOP NAVIGATION BAR -->
         <header class="svara-navbar">
             <div class="svara-container svara-navbar-inner">
-                <a href="/explore" class="flex items-center gap-3">
+                <a href="/" class="flex items-center gap-3">
                     <div class="svara-logo-mark font-editorial">S</div>
                     <div>
-                        <span class="font-editorial text-xl tracking-wide text-stone-900 leading-none block">Svara Hotel</span>
-                        <span class="block text-[9px] uppercase tracking-[0.22em] text-stone-500 mt-1">Hospitality Suite</span>
+                        <span class="font-editorial text-[22px] tracking-wide text-amber-50 leading-none block">Svara Hotel</span>
+                        <span class="block text-[9px] uppercase tracking-[0.22em] text-stone-400 mt-1">Hospitality Suite</span>
                     </div>
                 </a>
 
                 <nav class="svara-nav-links">
-                    <a href="#koleksi-suites" class="hover:text-stone-950 transition">Koleksi Suites</a>
-                    <a href="#standar-layanan" class="hover:text-stone-950 transition">Standar Layanan</a>
-                    <a href="#informasi-hotel" class="hover:text-stone-950 transition">Informasi Menginap</a>
+                    <a href="/" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Beranda</a>
+                    <a href="#koleksi-suites" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Katalog Kamar</a>
+                    <a href="/#tentang" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Tentang Hotel</a>
+                    <a href="#informasi-menginap" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Informasi Menginap</a>
                 </nav>
 
                 <div class="flex items-center gap-2.5">
                     <template v-if="authUser">
                         <span class="svara-user-pill">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                             {{ authUser.name }}
                         </span>
 
@@ -197,7 +201,7 @@ const resetFilters = () => {
                     <template v-else>
                         <a
                             href="/login"
-                            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition"
+                            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-stone-100 hover:text-amber-300 hover:bg-white/10 transition"
                         >
                             Masuk
                         </a>
@@ -347,11 +351,11 @@ const resetFilters = () => {
         </section>
 
         <!-- 4. GRID KATALOG SUITES -->
-        <main class="svara-container py-10 flex-1">
+        <main class="svara-container pt-10 pb-20 flex-1">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-7">
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-800">Akomodasi Pilihan</p>
-                    <h2 class="font-editorial text-3xl sm:text-4xl text-stone-900 mt-0.5">Koleksi Kamar & Suites</h2>
+                    <h2 class="font-editorial text-4xl sm:text-5xl text-stone-900 mt-0.5">Koleksi Kamar & Suites</h2>
                 </div>
                 <p class="text-xs text-stone-500 tabular-nums">Menampilkan {{ filteredSuites.length }} kategori kamar</p>
             </div>
@@ -376,74 +380,76 @@ const resetFilters = () => {
                                 :src="suite.cover_url"
                                 :alt="suite.name"
                                 @error="handleImgError"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                class="w-full h-full object-cover object-[center_62%] group-hover:scale-105 transition-transform duration-500"
                             />
                             <div class="svara-card-overlay"></div>
 
                             <div class="absolute top-3.5 left-3.5">
                                 <span
                                     v-if="suite.available_count > 0"
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-950/90 text-emerald-200 text-[10px] font-semibold uppercase tracking-wider border border-emerald-500/35 tabular-nums"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/85 text-emerald-200 text-[10px] font-semibold uppercase tracking-wider border border-emerald-500/35 tabular-nums backdrop-blur"
                                 >
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                     <span>Tersedia {{ suite.available_count }} Unit</span>
                                 </span>
                                 <span
                                     v-else
-                                    class="inline-flex items-center px-2.5 py-1 rounded-md bg-rose-950/90 text-rose-200 text-[10px] font-semibold uppercase tracking-wider border border-rose-500/35"
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-950/85 text-rose-200 text-[10px] font-semibold uppercase tracking-wider border border-rose-500/35"
                                 >
                                     Penuh Sementara
                                 </span>
                             </div>
 
                             <div class="absolute top-3.5 right-3.5">
-                                <span class="px-2.5 py-1 rounded-md bg-white/95 text-stone-900 text-[11px] font-semibold tabular-nums shadow-2xs">
+                                <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur text-amber-50 text-[11px] font-semibold tabular-nums border border-white/15">
                                     Maks. {{ suite.capacity }} Tamu
                                 </span>
                             </div>
 
-                            <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
-                                <h3 class="font-editorial text-2xl text-amber-50 leading-tight">{{ suite.name }}</h3>
-                                <div class="text-right shrink-0 tabular-nums">
-                                    <p class="text-sm font-bold text-white">{{ formatRupiah(suite.rate) }}</p>
-                                    <p class="text-[10px] text-stone-300">/ malam</p>
-                                </div>
+                            <div class="absolute bottom-3.5 left-5 right-5">
+                                <h3 class="font-editorial text-[1.75rem] text-white leading-tight">{{ suite.name }}</h3>
                             </div>
                         </div>
 
                         <div class="p-5 space-y-4">
-                            <p class="text-xs text-stone-600 leading-relaxed line-clamp-2 min-h-[2.5rem]">
+                            <p class="text-xs text-stone-300 leading-relaxed line-clamp-2 min-h-[2.5rem]">
                                 {{ suite.description }}
                             </p>
 
-                            <div class="flex flex-wrap gap-1.5 min-h-[1.75rem]">
+                            <div class="flex flex-wrap gap-1.5 min-h-[3.5rem] content-start">
                                 <span
                                     v-for="fac in suite.facilities.slice(0, 4)"
                                     :key="fac"
-                                    class="px-2.5 py-1 rounded-md bg-stone-100 border border-stone-200/80 text-[11px] font-medium text-stone-700"
+                                    class="px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-[11px] font-medium text-amber-100"
                                 >
                                     {{ fac }}
                                 </span>
                                 <span
                                     v-if="suite.facilities.length > 4"
-                                    class="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900"
+                                    class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium text-stone-300"
                                 >
                                     +{{ suite.facilities.length - 4 }} lainnya
                                 </span>
                             </div>
 
-                            <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs tabular-nums">
-                                <span class="text-stone-500">Estimasi {{ totalNights }} malam</span>
-                                <span class="font-bold text-stone-900">{{ formatRupiah(suite.rate * totalNights) }}</span>
+                            <div class="pt-4 border-t border-white/10 flex items-end justify-between gap-3 tabular-nums">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-[0.16em] text-stone-400">Per malam</p>
+                                    <p class="font-editorial text-3xl leading-none mt-1 text-amber-200">{{ formatRupiah(suite.rate) }}</p>
+                                </div>
+                                <div class="text-right text-xs">
+                                    <p class="text-stone-400">Estimasi {{ totalNights }} malam</p>
+                                    <p class="font-bold text-amber-50 mt-0.5">{{ formatRupiah(suite.rate * totalNights) }}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="px-5 py-3.5 bg-stone-50/80 border-t border-stone-200 flex items-center justify-between gap-2.5">
+                    <div class="px-5 pb-5 pt-1 grid grid-cols-2 gap-2.5">
                         <button
                             type="button"
                             @click="openSuiteModal(suite)"
-                            class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
+                            class="px-3.5 py-2.5 rounded-full border border-white/20 bg-white/5 text-xs font-bold text-stone-100 hover:bg-white/10 hover:border-amber-200/50 transition"
                         >
                             Rincian
                         </button>
@@ -454,76 +460,19 @@ const resetFilters = () => {
                             :class="suite.available_count === 0 ? 'pointer-events-none opacity-45' : ''"
                             class="svara-card-cta"
                         >
-                            <span class="svara-dark-btn-icon">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                                    <path d="M16 2v4M8 2v4M3 10h18" />
-                                </svg>
-                            </span>
                             <span>{{ suite.available_count > 0 ? 'Pesan Suite' : 'Unit Penuh' }}</span>
-                            <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
                         </a>
 
-                        <a v-else href="/login" class="svara-card-cta">
-                            <span class="svara-dark-btn-icon">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                                    <path d="M16 2v4M8 2v4M3 10h18" />
-                                </svg>
-                            </span>
-                            <span>Masuk & Pesan</span>
-                            <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
+                        <a v-else :href="bookingUrl(suite)" class="svara-card-cta" :class="suite.available_count === 0 ? 'pointer-events-none opacity-45' : ''">
+                            <span>Masuk &amp; Pesan</span>
                         </a>
                     </div>
                 </article>
             </div>
 
-            <!-- 5. STANDAR LAYANAN & INFORMASI MENGINAP -->
-            <section id="standar-layanan" class="svara-standards-grid scroll-mt-24">
-                <div class="bg-white border border-stone-200 rounded-2xl p-6">
-                    <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-center mb-4">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                        </svg>
-                    </div>
-                    <h3 class="text-sm font-semibold text-stone-900">Waktu Check-In & Check-Out</h3>
-                    <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">
-                        Check-in dimulai pukul <strong>14:00 WIB</strong> dan check-out maksimal pukul <strong>12:00 WIB</strong>. Permintaan <em>early check-in</em> dapat dicantumkan pada catatan reservasi.
-                    </p>
-                </div>
-
-                <div class="bg-white border border-stone-200 rounded-2xl p-6">
-                    <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-center mb-4">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                            <polyline points="22 4 12 14.01 9 11.01" />
-                        </svg>
-                    </div>
-                    <h3 class="text-sm font-semibold text-stone-900">Ketersediaan Unit Real-Time</h3>
-                    <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">
-                        Seluruh status kamar terhubung langsung dengan sistem <em>front desk</em> Svara sehingga nomor kamar pilihan Anda langsung terkunci begitu reservasi dibuat.
-                    </p>
-                </div>
-
-                <div id="informasi-hotel" class="bg-white border border-stone-200 rounded-2xl p-6 scroll-mt-24">
-                    <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-center mb-4">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                        </svg>
-                    </div>
-                    <h3 class="text-sm font-semibold text-stone-900">Layanan Concierge 24 Jam</h3>
-                    <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">
-                        Resepsionis kami siap membantu kebutuhan tambahan bantal, penjemputan bandara, hingga pengaturan jadwal menginap keluarga sepanjang hari.
-                    </p>
-                </div>
-            </section>
         </main>
+
+        <StayInfo />
 
         <!-- 6. MODAL RINCIAN SUITE & SIMULASI RESERVASI -->
         <div v-if="selectedSuite" @click.self="closeSuiteModal" class="svara-modal-backdrop">
@@ -585,7 +534,7 @@ const resetFilters = () => {
                             </div>
                         </div>
 
-                        <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-4">
+                        <div class="p-4 sm:p-5 rounded-2xl svara-modal-panel space-y-4">
                             <div class="svara-modal-form-grid">
                                 <div>
                                     <label class="svara-field-label">Check-In</label>
@@ -637,7 +586,8 @@ const resetFilters = () => {
 
                                     <a
                                         v-else
-                                        href="/login"
+                                        :href="bookingUrl(selectedSuite)"
+                                        :class="selectedSuite.available_count === 0 ? 'pointer-events-none opacity-45' : ''"
                                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#181512] text-amber-50 text-xs font-semibold hover:bg-stone-900 transition"
                                     >
                                         <span>Masuk untuk Memesan</span>
@@ -668,17 +618,8 @@ const resetFilters = () => {
 <style scoped>
 .svara-container {
     width: 100%;
-    max-width: 80rem;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-}
-@media (min-width: 1024px) {
-    .svara-container {
-        padding-left: 2rem;
-        padding-right: 2rem;
-    }
+    padding-left: clamp(1.25rem, 4vw, 4.5rem);
+    padding-right: clamp(1.25rem, 4vw, 4.5rem);
 }
 
 /* Navbar */
@@ -686,9 +627,8 @@ const resetFilters = () => {
     position: sticky;
     top: 0;
     z-index: 30;
-    background-color: rgba(250, 249, 246, 0.95);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #e7e5e4;
+    background-color: #0f0d0b;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 .svara-navbar-inner {
     height: 4.25rem;
@@ -718,9 +658,9 @@ const resetFilters = () => {
         display: flex;
         align-items: center;
         gap: 2rem;
-        font-size: 0.75rem;
+        font-size: 0.875rem;
         font-weight: 600;
-        color: #57534e;
+        color: #f5f5f4;
     }
 }
 .svara-user-pill {
@@ -733,11 +673,11 @@ const resetFilters = () => {
         gap: 0.375rem;
         padding: 0.375rem 0.75rem;
         border-radius: 0.5rem;
-        background-color: #f5f5f4;
-        border: 1px solid #e7e5e4;
+        background-color: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         font-size: 11px;
         font-weight: 600;
-        color: #44403c;
+        color: #f5f5f4;
     }
 }
 .svara-dark-btn {
@@ -745,27 +685,27 @@ const resetFilters = () => {
     align-items: center;
     gap: 0.625rem;
     padding: 0.375rem 0.95rem 0.375rem 0.45rem;
-    border-radius: 0.75rem;
-    background-color: #181512;
-    border: 1px solid #292524;
-    color: #fffbeb;
+    border-radius: 9999px;
+    background-color: #c6a15b;
+    border: 1px solid #c6a15b;
+    color: #181512;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
     transition: all 0.2s ease;
 }
 .svara-dark-btn:hover {
-    background-color: #1c1917;
-    border-color: rgba(180, 83, 9, 0.6);
+    background-color: #d8b673;
+    border-color: #d8b673;
 }
 .svara-dark-btn-icon {
     width: 1.625rem;
     height: 1.625rem;
     flex-shrink: 0;
-    border-radius: 0.45rem;
-    background-color: rgba(245, 158, 11, 0.16);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-    color: #fcd34d;
+    border-radius: 9999px;
+    background-color: rgba(24, 21, 18, 0.14);
+    border: 1px solid rgba(24, 21, 18, 0.25);
+    color: #181512;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -784,7 +724,7 @@ const resetFilters = () => {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.4;
+    opacity: 0.55;
 }
 .svara-hero-overlay {
     position: absolute;
@@ -800,12 +740,12 @@ const resetFilters = () => {
     position: relative;
     z-index: 10;
     padding-top: 4rem;
-    padding-bottom: 5.5rem;
+    padding-bottom: 4.5rem;
 }
 @media (min-width: 1024px) {
     .svara-hero-content {
         padding-top: 5rem;
-        padding-bottom: 6.5rem;
+        padding-bottom: 5.5rem;
     }
 }
 .svara-hero-badge {
@@ -874,14 +814,17 @@ const resetFilters = () => {
 .svara-filter-wrapper {
     position: relative;
     z-index: 20;
-    margin-top: -2.25rem;
+    margin-top: 0;
+    padding-top: 2.5rem;
+    padding-bottom: 0.5rem;
+    background-color: #faf9f6;
 }
 .svara-filter-card {
-    background-color: #ffffff;
-    border: 1px solid #e7e5e4;
-    border-radius: 1rem;
+    background: linear-gradient(180deg, #fffdf8 0%, #f8f0e0 100%);
+    border: 1px solid #e4d5b5;
+    border-radius: 1.5rem;
     padding: 1.25rem 1.5rem;
-    box-shadow: 0 14px 35px -12px rgba(24, 21, 18, 0.14);
+    box-shadow: 0 18px 40px -26px rgba(74, 50, 12, 0.5);
 }
 .svara-filter-grid {
     display: grid;
@@ -917,8 +860,8 @@ const resetFilters = () => {
 .svara-input {
     width: 100%;
     border-radius: 0.75rem;
-    border: 1px solid #d6d3d1;
-    background-color: #ffffff;
+    border: 1px solid #dccaa0;
+    background-color: #fffdf8;
     padding: 0.525rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 500;
@@ -950,23 +893,24 @@ const resetFilters = () => {
     }
 }
 .svara-suite-card {
-    background-color: #ffffff;
-    border: 1px solid #e7e5e4;
-    border-radius: 1rem;
+    background-color: #231d18;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.75rem;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.25s ease;
+    box-shadow: 0 24px 44px -26px rgba(24, 21, 18, 0.8);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .svara-suite-card:hover {
-    border-color: #d6d3d1;
-    box-shadow: 0 14px 35px -12px rgba(24, 21, 18, 0.12);
+    border-color: rgba(253, 230, 138, 0.4);
+    box-shadow: 0 28px 50px -24px rgba(24, 21, 18, 0.9);
 }
 .svara-card-media {
     position: relative;
-    height: 14rem;
-    background-color: #e7e5e4;
+    height: 15rem;
+    background-color: #3a2f27;
     overflow: hidden;
     cursor: pointer;
 }
@@ -975,29 +919,27 @@ const resetFilters = () => {
     inset: 0;
     background: linear-gradient(
         to top,
-        rgba(12, 10, 9, 0.9) 0%,
-        rgba(12, 10, 9, 0.28) 55%,
-        rgba(12, 10, 9, 0.18) 100%
+        #231d18 0%,
+        rgba(35, 29, 24, 0.35) 45%,
+        rgba(12, 10, 9, 0.15) 100%
     );
 }
 .svara-card-cta {
-    flex: 1;
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.375rem 0.875rem 0.375rem 0.45rem;
-    border-radius: 0.75rem;
-    background-color: #181512;
-    border: 1px solid #292524;
-    color: #fffbeb;
+    justify-content: center;
+    padding: 0.625rem 0.875rem;
+    border-radius: 9999px;
+    background-color: #c6a15b;
+    border: 1px solid #c6a15b;
+    color: #181512;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
     transition: all 0.2s ease;
 }
 .svara-card-cta:hover {
-    background-color: #1c1917;
-    border-color: rgba(180, 83, 9, 0.6);
+    background-color: #d8b673;
+    border-color: #d8b673;
 }
 
 /* Standards Grid */
@@ -1028,9 +970,9 @@ const resetFilters = () => {
     backdrop-filter: blur(4px);
 }
 .svara-modal-box {
-    background-color: #ffffff;
-    border: 1px solid #e7e5e4;
-    border-radius: 1rem;
+    background-color: #fffaf0;
+    border: 1px solid #e4d5b5;
+    border-radius: 1.5rem;
     width: 100%;
     max-width: 48rem;
     max-height: 90vh;
@@ -1048,5 +990,9 @@ const resetFilters = () => {
     .svara-modal-form-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+}
+.svara-modal-panel {
+    background-color: rgba(198, 161, 91, 0.1);
+    border: 1px solid #e4d5b5;
 }
 </style>

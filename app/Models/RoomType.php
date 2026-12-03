@@ -123,6 +123,37 @@ class RoomType extends Model
         };
     }
 
+    /**
+     * Foto kartu kamar per tipe, diambil dari public/images/room-types.
+     * Dipetakan lewat nama tipe; jika tidak cocok memakai foto default.
+     */
+    public static function photoUrlForName(?string $name): string
+    {
+        $typeName = strtolower($name ?? '');
+
+        $file = match (true) {
+            str_contains($typeName, 'deluxe') => 'Deluxe Garden View.png',
+            str_contains($typeName, 'executive') || str_contains($typeName, 'suite') => 'Executive Svara.png',
+            str_contains($typeName, 'superior') => 'Superior King Room.png',
+            default => null,
+        };
+
+        if ($file === null) {
+            return asset('images/rooms/svara-room.jpg');
+        }
+
+        return asset('images/room-types/' . rawurlencode($file));
+    }
+
+    public function getPhotoUrlAttribute(): string
+    {
+        if (! empty($this->image)) {
+            return $this->cover_url;
+        }
+
+        return static::photoUrlForName($this->name);
+    }
+
     public function getHasLocalImageAttribute(): bool
     {
         return ! empty($this->image) && ! Str::startsWith($this->image, ['http://', 'https://']);

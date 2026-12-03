@@ -46,7 +46,16 @@
         }
      }"
      x-init="setTimeout(() => ready = true, 60)"
-     class="relative min-h-screen lg:h-dvh flex items-center justify-center p-4 sm:p-6 overflow-x-hidden lg:overflow-hidden select-none">
+     class="relative min-h-screen lg:h-dvh flex items-center justify-center px-4 pb-4 pt-16 sm:px-6 sm:pb-6 lg:pt-6 overflow-x-hidden lg:overflow-hidden select-none">
+
+    <!-- TOMBOL KEMBALI KE BERANDA -->
+    <a href="{{ route('home') }}"
+       class="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 inline-flex items-center gap-2 pl-3 pr-4 py-2 rounded-full bg-stone-950/55 backdrop-blur-md border border-white/20 text-xs font-semibold text-white hover:bg-stone-950/80 hover:border-amber-300/60 transition">
+        <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>Kembali ke Beranda</span>
+    </a>
 
     <!-- 1. LATAR BELAKANG LAYAR PENUH -->
     <div aria-hidden="true" class="fixed inset-0 z-0 bg-[#181512]">
@@ -79,24 +88,6 @@
         <div :class="mode === 'login' ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'"
              class="hidden lg:flex flex-col justify-between absolute inset-y-0 right-0 w-[50%] p-7 z-10 text-white transition-all duration-500">
             <div class="flex items-center justify-end gap-2">
-                <a href="{{ route('explore') }}"
-                   class="px-3 py-1.5 rounded-full bg-black/35 hover:bg-black/50 border border-white/25 backdrop-blur-xs text-[11px] font-semibold tracking-wide text-white transition">
-                    Katalog Suites &nearr;
-                </a>
-                <div class="flex items-center gap-1.5" x-show="slides.length > 1">
-                    <button type="button" @click="prevSlide()" title="Foto Sebelumnya"
-                            class="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/25 backdrop-blur-xs flex items-center justify-center transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                        </svg>
-                    </button>
-                    <button type="button" @click="nextSlide()" title="Foto Berikutnya"
-                            class="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/25 backdrop-blur-xs flex items-center justify-center transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-                </div>
             </div>
 
             <div class="text-right drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]">
@@ -117,24 +108,6 @@
         <div :class="mode === 'register' ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'"
              class="hidden lg:flex flex-col justify-between absolute inset-y-0 left-0 w-[50%] p-7 z-10 text-white transition-all duration-500">
             <div class="flex items-center justify-start gap-2">
-                <a href="{{ route('explore') }}"
-                   class="px-3 py-1.5 rounded-full bg-black/35 hover:bg-black/50 border border-white/25 backdrop-blur-xs text-[11px] font-semibold tracking-wide text-white transition">
-                    &larr; Katalog Suites
-                </a>
-                <div class="flex items-center gap-1.5" x-show="slides.length > 1">
-                    <button type="button" @click="prevSlide()" title="Foto Sebelumnya"
-                            class="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/25 backdrop-blur-xs flex items-center justify-center transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                        </svg>
-                    </button>
-                    <button type="button" @click="nextSlide()" title="Foto Berikutnya"
-                            class="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/25 backdrop-blur-xs flex items-center justify-center transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-                </div>
             </div>
 
             <div class="text-left drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]">
@@ -171,8 +144,7 @@
 
             <!-- Brand Mini di Mobile -->
             <div class="flex items-center justify-between mb-5 lg:hidden">
-                <a href="{{ route('explore') }}" class="font-editorial text-2xl text-stone-900">Svara Hotel</a>
-                <a href="{{ route('explore') }}" class="text-xs font-semibold text-amber-800 hover:underline">Katalog &nearr;</a>
+                <a href="{{ route('home') }}" class="font-editorial text-2xl text-stone-900">Svara Hotel</a>
             </div>
 
             <!-- ========================================================= -->

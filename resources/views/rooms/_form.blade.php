@@ -11,24 +11,66 @@
             'facilities_total' => (float) $t->facilities_total,
             'rate' => (float) $t->nightly_rate,
             'capacity' => $t->capacity,
-            'cover' => $t->cover_url,
+            'cover' => $t->photo_url,
         ],
     ]);
     // Unit yang sedang in-house (terisi) dikelola otomatis lewat check-in/check-out.
     $isOccupied = $isEdit && $room->status === 'terisi';
     $initialStatus = old('status', $isEdit ? ($isOccupied ? '' : $room->status) : 'tersedia');
     $defaultTypeId = (string) old('room_type_id', $isEdit ? $room->room_type_id : ($roomTypes->first()?->id ?? ''));
+    $initialFloor = max(1, min(10, (int) old('floor', $isEdit ? $room->floor : 1)));
+    $initialRoomNumber = (string) old('room_number', $isEdit ? $room->room_number : (string) $initialFloor);
 @endphp
 
 <div x-data="{
-        roomNumber: @js(old('room_number', $isEdit ? $room->room_number : '')),
-        floor: {{ (int) old('floor', $isEdit ? $room->floor : 1) }},
+        roomNumber: @js($initialRoomNumber),
+        floor: {{ $initialFloor }},
+        prevFloor: {{ $initialFloor }},
         status: @js($initialStatus),
         statusLabels: { tersedia: 'Tersedia', maintenance: 'Maintenance' },
         occupiedLabel: @js($isOccupied ? 'Terisi (In-House)' : '—'),
         fmt(n) { return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID'); },
         get statusLabel() {
             return this.status ? (this.statusLabels[this.status] || this.status) : this.occupiedLabel;
+        },
+        get expectedLength() {
+            return Number(this.floor) === 10 ? 4 : 3;
+        },
+        get exampleNumber() {
+            return String(this.floor) + '01';
+        },
+        get isRoomNumberValid() {
+            const pattern = new RegExp('^' + this.floor + '(0[1-9]|[1-9]\\d)$');
+            return pattern.test(String(this.roomNumber || '').trim());
+        },
+        onFloorChange() {
+            const newPrefix = String(this.floor);
+            const oldPrefix = String(this.prevFloor);
+            const current = String(this.roomNumber || '').replace(/\D/g, '');
+
+            if (current === '') {
+                this.roomNumber = newPrefix;
+            } else if (current.startsWith(oldPrefix)) {
+                const suffix = current.slice(oldPrefix.length, oldPrefix.length + 2);
+                this.roomNumber = newPrefix + suffix;
+            } else {
+                this.roomNumber = newPrefix + current.slice(-2);
+            }
+
+            this.prevFloor = Number(this.floor);
+        },
+        sanitizeRoomNumber() {
+            const prefix = String(this.floor);
+            let digits = String(this.roomNumber || '').replace(/\D/g, '');
+
+            if (digits !== '') {
+                if (!prefix.startsWith(digits) && !digits.startsWith(prefix)) {
+                    digits = prefix + digits;
+                }
+                digits = digits.slice(0, this.expectedLength);
+            }
+
+            this.roomNumber = digits;
         },
         typeId: @js($defaultTypeId),
         types: @js($typesPayload),
@@ -40,43 +82,60 @@
                 facilities_total: 0,
                 rate: 0,
                 capacity: 2,
-                cover: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80'
+                cover: '{{ asset('images/rooms/svara-room.jpg') }}'
             };
         }
      }"
-     class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+     class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-    <!-- KOLOM KIRI: Form Unit Kamar (7 Kolom) -->
-    <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-6 sm:p-7 space-y-5">
+    <!-- KOLOM KIRI: Form Unit Kamar (6 Kolom) -->
+    <div class="lg:col-span-6 svara-card p-6 sm:p-7 space-y-5">
         <div class="pb-4 border-b border-stone-100">
             <h2 class="text-base font-semibold text-stone-900">
                 {{ $isEdit ? 'Perbarui Informasi Unit Kamar' : 'Registrasi Unit Kamar Baru' }}
             </h2>
-            <p class="text-xs text-stone-500 mt-0.5">Tetapkan nomor pintu unik, lokasi lantai, kategori kamar, dan status awal unit.</p>
+            <p class="text-xs text-stone-500 mt-0.5">Tetapkan nomor pintu unik, lokasi lantai (maks. Lantai 10), kategori kamar, dan status awal unit.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="floor" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Lokasi Lantai</label>
+                <select id="floor"
+                        name="floor"
+                        x-model.number="floor"
+                        @change="onFloorChange()"
+                        required
+                        class="w-full rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
+                    @for($f = 1; $f <= 10; $f++)
+                        <option value="{{ $f }}">Lantai {{ $f }}</option>
+                    @endfor
+                </select>
+                @error('floor')
+                    <p class="mt-1 text-[11px] font-medium text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div>
                 <label for="room_number" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Nomor Kamar</label>
                 <input type="text"
                        id="room_number"
                        name="room_number"
                        x-model="roomNumber"
+                       @input="sanitizeRoomNumber()"
+                       :maxlength="expectedLength"
+                       inputmode="numeric"
                        required
-                       placeholder="Contoh: 104"
+                       :placeholder="'Contoh: ' + exampleNumber"
                        class="w-full rounded-lg border-stone-300 font-mono text-sm focus:border-amber-800 focus:ring-amber-800">
-            </div>
-
-            <div>
-                <label for="floor" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Lokasi Lantai</label>
-                <input type="number"
-                       id="floor"
-                       name="floor"
-                       x-model="floor"
-                       min="1"
-                       max="99"
-                       required
-                       class="w-full rounded-lg border-stone-300 text-sm tabular-nums focus:border-amber-800 focus:ring-amber-800">
+                <p class="mt-1 text-[11px]"
+                   :class="isRoomNumberValid ? 'text-emerald-700' : 'text-stone-400'"
+                   x-text="Number(floor) === 10
+                        ? 'Format Lantai 10: 4 digit diawali 10 (1001–1099)'
+                        : 'Format Lantai ' + floor + ': 3 digit diawali ' + floor + ' (' + floor + '01–' + floor + '99)'">
+                </p>
+                @error('room_number')
+                    <p class="mt-1 text-[11px] font-medium text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
@@ -138,12 +197,12 @@
         </div>
     </div>
 
-    <!-- KOLOM KANAN: Live Preview Kartu Unit (5 Kolom) -->
-    <div class="lg:col-span-5 bg-white border border-stone-200 rounded-2xl overflow-hidden lg:sticky lg:top-24">
-        <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
+    <!-- KOLOM KANAN: Live Preview Kartu Unit (6 Kolom) -->
+    <div class="lg:col-span-6 svara-card overflow-hidden flex flex-col">
+        <div class="relative flex-1 min-h-[16rem] bg-stone-200 overflow-hidden">
             <img :src="activeType.cover"
                  alt="Pratinjau Tipe Kamar"
-                 class="w-full h-full object-cover transition-all duration-300">
+                 class="absolute inset-0 w-full h-full object-cover transition-all duration-300">
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent"></div>
 
             <div class="absolute top-3 left-3">
