@@ -2,14 +2,14 @@
 
 Aplikasi web manajemen operasional hotel dan reservasi kamar berbasis jadwal menggunakan **Laravel 13**, **Spatie Laravel Permission**, **Laravel Sanctum**, **Tailwind CSS**, **Alpine.js / Vue**, dan **MySQL / PostgreSQL**.
 
-> **Catatan Deployment & Simulasi**: Proyek ini disusun untuk memenuhi Tugas Akhir Pemrograman Berbasis Web Lanjut (Modul 1–7) pada repository **`PROYEKAKHIR-ManajemenHotel-Kelompok1`**. Seluruh proses pembayaran dan pencetakan *invoice* pada aplikasi bersifat simulasi untuk kebutuhan pengujian sistem.
+> **Catatan Deployment & Simulasi**: Proyek ini disusun untuk memenuhi Tugas Akhir Pemrograman Berbasis Web Lanjut (Modul 1–7) pada repository **`PROYEKAKHIR-ReservasiHotel-Kelompok1`**. Seluruh proses pembayaran dan pencetakan *invoice* pada aplikasi bersifat simulasi untuk kebutuhan pengujian sistem.
 
 ---
 
 ## Tautan Repository & Live Deploy
 
-- **Repository GitHub**: `https://github.com/<username>/PROYEKAKHIR-ManajemenHotel-Kelompok1`
-- **Live Hosting / Deploy**: `https://<nama-project-anda>.vercel.app`
+- **Repository GitHub**: `https://github.com/Perdiyanto321/PROYEKAKHIR-ReservasiHotel-Kelompok1`
+- **Live Hosting / Deploy**: `https://proyekakhir-reservasi-hotel-kelompo.vercel.app/`
 
 ---
 
@@ -48,8 +48,8 @@ Pastikan **PHP `>= 8.3`**, **Composer**, **Node.js & NPM**, serta layanan **MySQ
 
 ```powershell
 # 1. Clone repository dan masuk ke folder proyek
-git clone [https://github.com/](https://github.com/)<username>/PROYEKAKHIR-ManajemenHotel-Kelompok1.git
-cd PROYEKAKHIR-ManajemenHotel-Kelompok1
+git clone [https://github.com/Perdiyanto321/PROYEKAKHIR-ReservasiHotel-Kelompok1.git](https://github.com/Perdiyanto321/PROYEKAKHIR-ReservasiHotel-Kelompok1.git)
+cd PROYEKAKHIR-ReservasiHotel-Kelompok1
 
 # 2. Install dependensi PHP
 composer install
