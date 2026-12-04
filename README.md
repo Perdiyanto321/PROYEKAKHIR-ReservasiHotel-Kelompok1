@@ -1,70 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Svara Hotel & Suites — Sistem Manajemen Reservasi Hotel dan Kamar
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen operasional hotel dan reservasi kamar berbasis jadwal menggunakan **Laravel 13**, **Spatie Laravel Permission**, **Laravel Sanctum**, **Tailwind CSS**, **Alpine.js / Vue**, dan **MySQL / PostgreSQL**.
 
-## About Laravel
+> **Catatan Deployment & Simulasi**: Proyek ini disusun untuk memenuhi Tugas Akhir Pemrograman Berbasis Web Lanjut (Modul 1–7) pada repository **`PROYEKAKHIR-ManajemenHotel-Kelompok1`**. Seluruh proses pembayaran dan pencetakan *invoice* pada aplikasi bersifat simulasi untuk kebutuhan pengujian sistem.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tautan Repository & Live Deploy
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Repository GitHub**: `https://github.com/<username>/PROYEKAKHIR-ManajemenHotel-Kelompok1`
+- **Live Hosting / Deploy**: `https://<nama-project-anda>.vercel.app`
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Alur Aplikasi & Fitur Utama per Role
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Alur Singkat Sistem
+1. **Eksplorasi & Pemesanan (Tamu)**: Pengunjung menjelajahi katalog tipe kamar dan tarif di halaman publik (`/explore`), melakukan registrasi/login, lalu mengajukan reservasi dengan memilih kamar dan tanggal menginap.
+2. **Verifikasi & Operasional Front Desk (Resepsionis & Admin)**: Staf memverifikasi reservasi masuk (`pending` -> `confirmed`), memproses kedatangan tamu (`checked_in`) yang otomatis mengubah status unit kamar menjadi **Terisi**, serta memproses kepulangan (`checked_out`) yang otomatis mengembalikan status kamar menjadi **Tersedia**.
+3. **Monitoring & Pelaporan (Admin & Resepsionis)**: Staf memantau tingkat okupansi, diagram komposisi status kamar secara interaktif di dashboard, serta mengunduh laporan operasional dan pendapatan.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Hak Akses & Fitur per Role
 
-## Agentic Development
+1. **Admin**
+   - Dashboard ringkasan operasional (tingkat okupansi, kamar tersedia, jadwal *check-in* hari ini, total pendapatan, dan diagram status kamar interaktif)
+   - CRUD **Tipe Kamar & Tarif** (foto kamar, kapasitas, tarif per malam, deskripsi)
+   - CRUD **Unit & Status Kamar** (nomor kamar, lantai, status `tersedia`, `terisi`, `maintenance`)
+   - CRUD **Master Fasilitas** kamar & hotel
+   - **Manajemen Pengguna** (tambah akun, penetapan role `admin`, `resepsionis`, `tamu`, hapus akun)
+   - Akses penuh **Data Reservasi** dan **Laporan Operasional**
+2. **Resepsionis**
+   - Dashboard operasional harian & pemantauan komposisi status unit kamar
+   - Pengelolaan **Data Reservasi** (konfirmasi pesanan, proses *check-in*, proses *check-out*, dan pembatalan)
+   - Pembaruan status kesiapan **Unit & Status Kamar** (sinkronisasi otomatis saat *check-in* dan *check-out*)
+   - Akses **Laporan Operasional** harian/periode
+3. **Tamu**
+   - Landing page & halaman **Katalog Kamar** (`/explore`) dengan informasi fasilitas dan tarif
+   - Dashboard pribadi (ringkasan reservasi aktif, jadwal menginap terdekat, dan riwayat kunjungan)
+   - Pembuatan reservasi mandiri dengan validasi ketersediaan tanggal otomatis
+   - Pelacakan status reservasi dan cetak bukti pemesanan (**Invoice**)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Cara Install & Menjalankan di Windows (Laragon + PowerShell / Git Bash)
 
-php artisan boost:install
-```
+Pastikan **PHP `>= 8.3`**, **Composer**, **Node.js & NPM**, serta layanan **MySQL/MariaDB** sudah terpasang dan aktif.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+```powershell
+# 1. Clone repository dan masuk ke folder proyek
+git clone [https://github.com/](https://github.com/)<username>/PROYEKAKHIR-ManajemenHotel-Kelompok1.git
+cd PROYEKAKHIR-ManajemenHotel-Kelompok1
 
-## Contributing
+# 2. Install dependensi PHP
+composer install
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 3. Salin file environment
+copy .env.example .env
 
-## Code of Conduct
+# 4. Generate application key
+php artisan key:generate
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 5. Sesuaikan konfigurasi DB_DATABASE, DB_USERNAME, dan DB_PASSWORD di file .env,
+#    lalu jalankan migrasi dan seeder
+php artisan migrate --seed
 
-## Security Vulnerabilities
+# 6. Buat symlink storage publik untuk foto tipe kamar dan aset unggahan
+php artisan storage:link
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 7. Install dependensi frontend
+npm.cmd install
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-
-## Akun Demo (hasil `php artisan migrate:fresh --seed`)
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@svara.test` | `password` |
-| Resepsionis | `resepsionis@svara.test` | `password` |
-| Tamu | `tamu@svara.test` | `password` |
-
-Seeder juga membuat 3 tipe kamar, 11 fasilitas, 12 unit kamar (Lantai 1–3), dan 29 reservasi contoh untuk semua status
-(`pending`, `confirmed`, `checked_in`, `checked_out`, `cancelled`). Jalankan `php artisan storage:link` sekali agar foto tipe kamar tampil.
+# 8. Build aset frontend (atau gunakan npm.cmd run dev saat development)
+npm.cmd run build
