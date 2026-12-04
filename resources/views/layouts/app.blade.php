@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Svara Hotel & Suites</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
 
     <script>
         (function () {
@@ -327,7 +328,14 @@
     <header class="app-topbar px-4 lg:px-6 flex items-center justify-between gap-4">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <a href="{{ route('dashboard') }}" title="Svara Hotel & Suites" class="flex items-center gap-2.5 shrink-0">
-                <div class="brand-monogram font-editorial text-lg">S</div>
+                <div class="brand-monogram font-editorial text-lg overflow-hidden" x-data="{ logoFailed: false }">
+                    <img x-show="!logoFailed"
+                         src="{{ asset('images/logo.jpg') }}"
+                         alt="Logo Svara Hotel & Suites"
+                         x-on:error="logoFailed = true"
+                         class="w-full h-full object-cover">
+                    <span x-show="logoFailed" style="display: none;">S</span>
+                </div>
                 <span class="font-editorial brand-title hidden sm:inline">Svara Hotel</span>
             </a>
 

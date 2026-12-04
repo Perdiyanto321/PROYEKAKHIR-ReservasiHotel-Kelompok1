@@ -50,4 +50,21 @@ class Room extends Model
     {
         return $this->hasMany(Reservation::class);
     }
+
+    public function syncStatusFromReservations(): void
+    {
+        if ($this->status === 'maintenance') {
+            return;
+        }
+
+        $hasCheckedIn = $this->reservations()
+            ->where('status', 'checked_in')
+            ->exists();
+
+        $targetStatus = $hasCheckedIn ? 'terisi' : 'tersedia';
+
+        if ($this->status !== $targetStatus) {
+            $this->update(['status' => $targetStatus]);
+        }
+    }
 }

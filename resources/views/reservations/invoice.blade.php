@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice {{ $reservation->booking_code }} — Svara Hotel & Suites</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
     @vite(['resources/css/app.css'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,13 +79,18 @@
     <div class="print-sheet max-w-3xl mx-auto bg-white border border-stone-200 rounded-2xl p-8 sm:p-11">
         <!-- Kop Surat Hotel -->
         <div class="pb-7 border-b-2 border-[#181512] flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-            <div>
-                <p class="text-[10px] font-semibold uppercase tracking-[0.26em] text-amber-800">Official Folio & Receipt</p>
-                <h1 class="font-editorial text-4xl text-[#181512] mt-1 leading-none">Svara Hotel & Suites</h1>
-                <p class="text-xs text-stone-500 mt-2.5 leading-relaxed">
-                    Jl. Raya Dharmawangsa No. 88, Surabaya — Jawa Timur<br>
-                    Telp. (031) 555-0192 &bull; concierge@svarahotel.id
-                </p>
+            <div class="flex items-start gap-4">
+                <img src="{{ asset('images/logo.jpg') }}"
+                     alt="Logo Svara Hotel & Suites"
+                     class="w-14 h-14 rounded-xl object-cover border border-stone-300 shrink-0 mt-0.5">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.26em] text-amber-800">Official Folio & Receipt</p>
+                    <h1 class="font-editorial text-4xl text-[#181512] mt-1 leading-none">Svara Hotel & Suites</h1>
+                    <p class="text-xs text-stone-500 mt-2.5 leading-relaxed">
+                        Jl. Raya Dharmawangsa No. 88, Surabaya — Jawa Timur<br>
+                        Telp. (031) 555-0192 &bull; concierge@svarahotel.id
+                    </p>
+                </div>
             </div>
 
             <div class="sm:text-right">

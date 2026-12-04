@@ -219,31 +219,88 @@
                 'status' => $r->status,
                 'url' => route('rooms.show', $r),
             ]);
+
+        $showcaseRoomType = \App\Models\RoomType::first();
+        $staffFallbackPhoto = asset('images/rooms/svara-room.jpg');
+        $staffHeroPhoto = $showcaseRoomType?->photo_url ?: $staffFallbackPhoto;
     @endphp
 
-    <!-- Sambutan Staf -->
-    <div class="relative overflow-hidden rounded-3xl bg-[var(--shell)] border border-stone-800 mb-6 px-7 py-7 sm:px-9 sm:py-8">
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div>
-                <span class="text-[11px] uppercase tracking-[0.22em] text-[color:var(--gold-light)] font-semibold">
-                    {{ ucfirst(auth()->user()->getRoleNames()->first() ?? 'Staf') }} &middot; {{ now()->locale('id')->translatedFormat('l, d F Y') }}
-                </span>
-                <h2 class="font-editorial text-3xl sm:text-4xl text-amber-50 mt-2 leading-tight">
-                    Halo, {{ auth()->user()->name }}
-                </h2>
-                <p class="text-sm text-stone-300 mt-2 max-w-xl">
-                    @if($todayCheckIns > 0)
-                        Ada <strong class="text-[color:var(--gold-light)]">{{ $todayCheckIns }} tamu</strong> dijadwalkan check-in hari ini.
-                    @else
-                        Belum ada jadwal check-in hari ini.
-                    @endif
-                    Okupansi saat ini {{ $occupancyRate }}% dari {{ $totalRooms }} unit kamar.
-                </p>
+    <!-- Sambutan Staf (Editorial Split dengan Foto Kamar) -->
+    <div class="relative overflow-hidden rounded-3xl bg-[var(--shell)] border border-stone-800/90 shadow-lg shadow-stone-950/10 mb-6">
+        <div class="grid lg:grid-cols-12">
+            <!-- Sisi Kiri: Ringkasan Operasional & Aksi Cepat -->
+            <div class="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col justify-between relative z-10">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xs text-stone-400 font-medium">
+                            {{ now()->locale('id')->translatedFormat('l, d F Y') }}
+                        </span>
+                    </div>
+
+                    <h2 class="font-editorial text-3xl sm:text-4xl lg:text-[2.6rem] text-amber-50 mt-3.5 leading-[1.1]">
+                        Halo, <span class="text-[color:var(--gold-light)]">{{ auth()->user()->name }}</span>
+                    </h2>
+
+                    <p class="text-sm text-stone-300 mt-3 leading-relaxed max-w-xl">
+                        @if($todayCheckIns > 0)
+                            Ada <strong class="text-[color:var(--gold-light)] font-semibold">{{ $todayCheckIns }} tamu</strong> dijadwalkan check-in hari ini.
+                        @else
+                            Belum ada jadwal kedatangan check-in hari ini.
+                        @endif
+                        Tingkat okupansi saat ini berada di <strong class="text-white font-semibold">{{ $occupancyRate }}%</strong> dari total {{ $totalRooms }} unit kamar.
+                    </p>
+                </div>
+
+                <!-- Tombol Aksi dengan Ikon SVG -->
+                <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('reservations.index') }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--gold)] text-[#141210] text-xs font-bold hover:brightness-105 transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                        <span>Kelola Reservasi</span>
+                    </a>
+
+                    <a href="{{ route('rooms.index') }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/15 text-stone-100 text-xs font-semibold hover:bg-white/12 hover:border-amber-300/40 transition">
+                        <svg class="w-4 h-4 text-[color:var(--gold-light)]" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                            <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 16h20"/>
+                        </svg>
+                        <span>Unit Kamar</span>
+                    </a>
+
+                    <a href="{{ route('reports.index') }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/15 text-stone-100 text-xs font-semibold hover:bg-white/12 hover:border-amber-300/40 transition">
+                        <svg class="w-4 h-4 text-[color:var(--gold-light)]" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        <span>Laporan</span>
+                    </a>
+                </div>
             </div>
-            <div class="flex flex-wrap gap-2.5">
-                <a href="{{ route('reservations.index') }}" class="px-4 py-2.5 rounded-xl bg-[var(--gold-dark)] text-white text-xs font-semibold hover:brightness-110 transition">Kelola Reservasi</a>
-                <a href="{{ route('rooms.index') }}" class="px-4 py-2.5 rounded-xl border border-stone-600 text-stone-200 text-xs font-medium hover:bg-stone-800 transition">Unit Kamar</a>
-                <a href="{{ route('reports.index') }}" class="px-4 py-2.5 rounded-xl border border-stone-600 text-stone-200 text-xs font-medium hover:bg-stone-800 transition">Laporan</a>
+
+            <!-- Sisi Kanan: Foto Kamar & Info Properti -->
+            <div class="lg:col-span-5 relative min-h-[13rem] sm:min-h-[15rem] lg:min-h-full overflow-hidden">
+                <img src="{{ $staffHeroPhoto }}"
+                     alt="Interior Kamar Svara Hotel & Suites"
+                     onerror="this.onerror=null;this.src='{{ $staffFallbackPhoto }}';"
+                     class="absolute inset-0 w-full h-full object-cover object-center">
+
+                <!-- Gradasi halus menyatu dengan panel kiri -->
+                <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#131211] via-[#131211]/45 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20"></div>
+
+                <!-- Badge Info Kamar & Status Front Desk di Pojok Kanan Bawah -->
+                <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-end items-start lg:items-end">
+                    <div class="px-3.5 py-2.5 rounded-2xl bg-stone-950/75 backdrop-blur-md border border-white/15 text-left lg:text-right max-w-xs">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--gold-light)]">
+                            Svara Hotel &amp; Suites
+                        </p>
+                        <p class="text-xs font-semibold text-white mt-0.5 tabular-nums">
+                            {{ $availableRooms }} Unit Siap Huni &bull; {{ $occupiedRooms }} Terisi
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

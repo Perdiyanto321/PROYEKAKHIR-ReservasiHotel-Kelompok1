@@ -158,4 +158,21 @@ class RoomType extends Model
     {
         return ! empty($this->image) && ! Str::startsWith($this->image, ['http://', 'https://']);
     }
+
+    public function syncStatusFromReservations(): void
+    {
+        if ($this->status === 'maintenance') {
+            return;
+        }
+
+        $hasCheckedIn = $this->reservations()
+            ->where('status', 'checked_in')
+            ->exists();
+
+        $targetStatus = $hasCheckedIn ? 'terisi' : 'tersedia';
+
+        if ($this->status !== $targetStatus) {
+            $this->update(['status' => $targetStatus]);
+        }
+    }
 }

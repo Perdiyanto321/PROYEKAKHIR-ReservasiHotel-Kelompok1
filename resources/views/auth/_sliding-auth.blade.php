@@ -46,16 +46,7 @@
         }
      }"
      x-init="setTimeout(() => ready = true, 60)"
-     class="relative min-h-screen lg:h-dvh flex items-center justify-center px-4 pb-4 pt-16 sm:px-6 sm:pb-6 lg:pt-6 overflow-x-hidden lg:overflow-hidden select-none">
-
-    <!-- TOMBOL KEMBALI KE BERANDA -->
-    <a href="{{ route('home') }}"
-       class="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 inline-flex items-center gap-2 pl-3 pr-4 py-2 rounded-full bg-stone-950/55 backdrop-blur-md border border-white/20 text-xs font-semibold text-white hover:bg-stone-950/80 hover:border-amber-300/60 transition">
-        <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-        </svg>
-        <span>Kembali ke Beranda</span>
-    </a>
+     class="relative min-h-screen lg:h-dvh flex items-center justify-center p-4 sm:p-6 overflow-x-hidden lg:overflow-hidden select-none">
 
     <!-- 1. LATAR BELAKANG LAYAR PENUH -->
     <div aria-hidden="true" class="fixed inset-0 z-0 bg-[#181512]">
@@ -69,7 +60,7 @@
         <div class="absolute inset-0 bg-stone-950/40 backdrop-blur-[2px]"></div>
     </div>
 
-    <!-- 2. KARTU UTAMA MENGAMBANG (PROPORSIONAL UNTUK LAYAR LAPTOP) -->
+    <!-- 2. KARTU UTAMA MENGAMBANG -->
     <div class="relative z-10 w-full max-w-4xl rounded-2xl shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75)] overflow-hidden bg-[#181512] lg:h-[510px]">
 
         <!-- Foto Interior di Dalam Kartu -->
@@ -88,6 +79,13 @@
         <div :class="mode === 'login' ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'"
              class="hidden lg:flex flex-col justify-between absolute inset-y-0 right-0 w-[50%] p-7 z-10 text-white transition-all duration-500">
             <div class="flex items-center justify-end gap-2">
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center gap-2 pl-3 pr-4 py-1.5 rounded-full bg-stone-950/55 backdrop-blur-md border border-white/20 text-xs font-semibold text-white hover:bg-stone-950/80 hover:border-amber-300/60 transition">
+                    <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
             </div>
 
             <div class="text-right drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]">
@@ -108,6 +106,13 @@
         <div :class="mode === 'register' ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'"
              class="hidden lg:flex flex-col justify-between absolute inset-y-0 left-0 w-[50%] p-7 z-10 text-white transition-all duration-500">
             <div class="flex items-center justify-start gap-2">
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center gap-2 pl-3 pr-4 py-1.5 rounded-full bg-stone-950/55 backdrop-blur-md border border-white/20 text-xs font-semibold text-white hover:bg-stone-950/80 hover:border-amber-300/60 transition">
+                    <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
             </div>
 
             <div class="text-left drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]">
@@ -142,9 +147,15 @@
                 </svg>
             </div>
 
-            <!-- Brand Mini di Mobile -->
-            <div class="flex items-center justify-between mb-5 lg:hidden">
-                <a href="{{ route('home') }}" class="font-editorial text-2xl text-stone-900">Svara Hotel</a>
+            <!-- Navigasi Kembali di Layar Mobile -->
+            <div class="flex items-center justify-end mb-5 lg:hidden">
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:text-amber-950 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
             </div>
 
             <!-- ========================================================= -->
@@ -157,11 +168,16 @@
                  class="w-full max-w-[275px] mx-auto">
 
                 <div class="mb-5">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">Svara Hospitality</p>
-                    <h1 class="text-2xl sm:text-[28px] font-extrabold uppercase tracking-tight text-stone-900 mt-0.5">
+                    <div class="flex items-center gap-2">
+                        <img src="{{ asset('images/logo.jpg') }}"
+                             alt="Logo Svara Hotel"
+                             class="w-5 h-5 rounded-md object-cover border border-amber-900/20 shrink-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">Svara Hospitality</p>
+                    </div>
+                    <h1 class="text-2xl sm:text-[28px] font-extrabold uppercase tracking-tight text-stone-900 mt-1">
                         Masuk
                     </h1>
-                    <p class="text-xs text-stone-500 mt-0.5">Akses portal tamu & manajemen reservasi</p>
+                    <p class="text-xs text-stone-500 mt-0.5">Akses portal tamu &amp; manajemen reservasi</p>
                 </div>
 
                 @if (session('status'))
@@ -266,8 +282,13 @@
                  class="w-full max-w-[275px] mx-auto">
 
                 <div class="mb-4">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">Registrasi Tamu</p>
-                    <h1 class="text-2xl sm:text-[28px] font-extrabold uppercase tracking-tight text-stone-900 mt-0.5">
+                    <div class="flex items-center gap-2">
+                        <img src="{{ asset('images/logo.jpg') }}"
+                             alt="Logo Svara Hotel"
+                             class="w-5 h-5 rounded-md object-cover border border-amber-900/20 shrink-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">Registrasi Tamu</p>
+                    </div>
+                    <h1 class="text-2xl sm:text-[28px] font-extrabold uppercase tracking-tight text-stone-900 mt-1">
                         Daftar
                     </h1>
                     <p class="text-xs text-stone-500 mt-0.5">Buat akun untuk memesan kamar pilihan Anda</p>

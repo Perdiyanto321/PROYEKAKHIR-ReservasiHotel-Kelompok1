@@ -344,10 +344,10 @@ class ReservationController extends Controller
         DB::transaction(function () use ($reservation, $data) {
             $reservation->update(['status' => $data['status']]);
 
-            if ($data['status'] === 'checked_in') {
+            if ($data['status'] === 'checked_in' && $reservation->room->status === 'maintenance') {
                 $reservation->room->update(['status' => 'terisi']);
-            } elseif (in_array($data['status'], ['checked_out', 'cancelled'], true)) {
-                $reservation->room->update(['status' => 'tersedia']);
+            } else {
+                $reservation->room->syncStatusFromReservations();
             }
         });
 

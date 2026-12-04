@@ -59,7 +59,6 @@
             page-break-after: avoid;
         }
 
-        /* Reset kartu agar tidak mendorong konten ke halaman berikutnya */
         .report-kpi-grid {
             display: grid !important;
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -158,10 +157,15 @@
 
 <!-- Kop laporan (hanya tampil saat dicetak) -->
 <div class="hidden print:block print-only-header mb-6 pb-4 border-b border-stone-300">
-    <div class="flex items-start justify-between gap-4">
-        <div>
-            <p class="font-editorial text-2xl font-bold text-stone-900 leading-tight">Svara Hotel &amp; Suites</p>
-            <p class="text-xs font-semibold uppercase tracking-wider text-stone-700 mt-0.5">Laporan Pendapatan &amp; Okupansi Hotel</p>
+    <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <img src="{{ asset('images/logo.jpg') }}"
+                 alt="Logo Svara Hotel & Suites"
+                 class="w-11 h-11 rounded-lg object-cover border border-stone-300 shrink-0">
+            <div>
+                <p class="font-editorial text-2xl font-bold text-stone-900 leading-tight">Svara Hotel &amp; Suites</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-stone-700 mt-0.5">Laporan Pendapatan &amp; Okupansi Hotel</p>
+            </div>
         </div>
         <div class="text-right text-[11px] text-stone-600 tabular-nums">
             <p class="font-semibold text-stone-800">Periode Check-In: {{ $period }}</p>

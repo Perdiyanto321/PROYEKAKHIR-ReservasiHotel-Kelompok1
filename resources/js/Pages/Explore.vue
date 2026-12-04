@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import StayInfo from '../Components/StayInfo.vue';
 
@@ -32,9 +32,17 @@ const sortBy = ref('price_asc');
 
 const selectedSuite = ref(null);
 const selectedRoomId = ref('');
+const logoError = ref(false);
+const menuOpen = ref(false);
+const scrolled = ref(false);
 
+const logoImg = '/images/logo.jpg';
 const fallbackImg = '/images/rooms/svara-room.jpg';
 const hotelImg = '/images/hotel/hero.jpg';
+
+const onScroll = () => {
+    scrolled.value = window.scrollY > 36;
+};
 
 const normalizedSuites = computed(() =>
     props.roomTypes.map((type) => {
@@ -65,10 +73,6 @@ const allFacilities = computed(() => {
 });
 
 const heroImage = computed(() => hotelImg);
-
-const totalAvailableUnits = computed(() =>
-    normalizedSuites.value.reduce((acc, item) => acc + item.available_count, 0)
-);
 
 const totalNights = computed(() => {
     if (!checkIn.value || !checkOut.value) return 1;
@@ -144,10 +148,17 @@ const bookingUrl = (suite) => {
 };
 
 onMounted(() => {
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     const roomId = new URLSearchParams(window.location.search).get('room');
     if (!roomId) return;
     const target = normalizedSuites.value.find((s) => String(s.id) === roomId);
     if (target) openSuiteModal(target);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', onScroll);
 });
 
 const resetFilters = () => {
@@ -160,61 +171,171 @@ const resetFilters = () => {
 
 <template>
     <div @keydown.escape.window="closeSuiteModal()" class="min-h-screen flex flex-col bg-[#FAF9F6] text-stone-900">
-        <!-- 1. TOP NAVIGATION BAR -->
-        <header class="svara-navbar">
-            <div class="svara-container svara-navbar-inner">
-                <a href="/" class="flex items-center gap-3">
-                    <div class="svara-logo-mark font-editorial">S</div>
+        <!-- 1. TOP NAVIGATION BAR (TRANSPARAN -> GELAP SAAT SCROLL) -->
+        <header
+            class="fixed top-0 inset-x-0 z-40 transition-all duration-300"
+            :class="scrolled || menuOpen
+                ? 'bg-[#0f0d0b]/92 backdrop-blur-md border-b border-white/10 shadow-xl shadow-black/40'
+                : 'bg-gradient-to-b from-black/75 via-black/35 to-transparent border-b border-white/10'"
+        >
+            <div class="svara-container h-[74px] flex items-center justify-between gap-4">
+                <!-- Brand & Logo -->
+                <a href="/" class="flex items-center gap-3 shrink-0 group">
+                    <span class="w-9 h-9 rounded-lg bg-amber-200/10 border border-amber-300/50 text-amber-200 font-editorial text-xl flex items-center justify-center overflow-hidden shadow-sm">
+                        <img
+                            v-if="!logoError"
+                            :src="logoImg"
+                            alt="Logo Svara Hotel & Suites"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            @error="logoError = true"
+                        />
+                        <span v-else>S</span>
+                    </span>
                     <div>
-                        <span class="font-editorial text-[22px] tracking-wide text-amber-50 leading-none block">Svara Hotel</span>
-                        <span class="block text-[9px] uppercase tracking-[0.22em] text-stone-400 mt-1">Hospitality Suite</span>
+                        <span class="font-editorial text-[22px] leading-none text-amber-50 block">Svara Hotel &amp; Suites</span>
+                        <span class="hidden sm:block text-[9px] uppercase tracking-[0.22em] text-amber-200/75 mt-1">Sanctuary of Quiet Luxury</span>
                     </div>
                 </a>
 
-                <nav class="svara-nav-links">
-                    <a href="/" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Beranda</a>
-                    <a href="#koleksi-suites" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Katalog Kamar</a>
-                    <a href="/#tentang" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Tentang Hotel</a>
-                    <a href="#informasi-menginap" class="py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">Informasi Menginap</a>
+                <!-- Menu Tengah Desktop dengan SVG -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-stone-100">
+                    <a href="/" class="inline-flex items-center gap-2 py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">
+                        <svg class="w-4 h-4 text-amber-300/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+                        </svg>
+                        <span>Beranda</span>
+                    </a>
+                    <a href="#koleksi-suites" class="inline-flex items-center gap-2 py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">
+                        <svg class="w-4 h-4 text-amber-300/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M2 16h20" />
+                        </svg>
+                        <span>Katalog Kamar</span>
+                    </a>
+                    <a href="/#tentang" class="inline-flex items-center gap-2 py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">
+                        <svg class="w-4 h-4 text-amber-300/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1" />
+                        </svg>
+                        <span>Tentang Hotel</span>
+                    </a>
+                    <a href="#informasi-menginap" class="inline-flex items-center gap-2 py-2 border-b-2 border-transparent hover:text-amber-300 hover:border-amber-300/70 transition">
+                        <svg class="w-4 h-4 text-amber-300/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="16" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                        <span>Informasi Menginap</span>
+                    </a>
                 </nav>
 
-                <div class="flex items-center gap-2.5">
+                <!-- Tombol Aksi Kanan (Tanpa Badge Role) -->
+                <div class="flex items-center gap-2.5 shrink-0">
                     <template v-if="authUser">
-                        <span class="svara-user-pill">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            {{ authUser.name }}
-                        </span>
-
-                        <a href="/dashboard" class="svara-dark-btn">
-                            <span class="svara-dark-btn-icon">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                                </svg>
-                            </span>
+                        <a href="/dashboard" class="svara-btn svara-btn-gold hidden md:inline-flex gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                            </svg>
                             <span>Dashboard</span>
                         </a>
                     </template>
 
                     <template v-else>
-                        <a
-                            href="/login"
-                            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-stone-100 hover:text-amber-300 hover:bg-white/10 transition"
-                        >
-                            Masuk
+                        <a href="/login" class="svara-btn svara-btn-glass hidden md:inline-flex gap-2">
+                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+                            </svg>
+                            <span>Masuk</span>
                         </a>
-                        <a href="/register" class="svara-dark-btn">
-                            <span class="svara-dark-btn-icon">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                    <circle cx="12" cy="7" r="4" />
-                                </svg>
-                            </span>
-                            <span>Daftar Tamu</span>
+
+                        <a href="/register" class="svara-btn svara-btn-gold hidden md:inline-flex gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="8.5" cy="7" r="4" />
+                                <line x1="20" y1="8" x2="20" y2="14" />
+                                <line x1="23" y1="11" x2="17" y2="11" />
+                            </svg>
+                            <span>Daftar</span>
                         </a>
                     </template>
+
+                    <!-- Tombol Hamburger Mobile -->
+                    <button
+                        type="button"
+                        class="lg:hidden p-2 rounded-lg bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 transition"
+                        :aria-expanded="menuOpen"
+                        aria-label="Buka menu"
+                        @click="menuOpen = !menuOpen"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path v-if="!menuOpen" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                            <path v-else stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dropdown Menu Mobile -->
+            <div v-if="menuOpen" class="lg:hidden border-t border-white/10 bg-[#0f0d0b]/95 backdrop-blur-md">
+                <div class="svara-container py-4 flex flex-col gap-1 text-sm font-semibold text-stone-100">
+                    <a href="/" class="py-2.5 flex items-center gap-2.5 hover:text-amber-300" @click="menuOpen = false">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+                        </svg>
+                        <span>Beranda</span>
+                    </a>
+                    <a href="#koleksi-suites" class="py-2.5 flex items-center gap-2.5 hover:text-amber-300" @click="menuOpen = false">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M2 16h20" />
+                        </svg>
+                        <span>Katalog Kamar</span>
+                    </a>
+                    <a href="/#tentang" class="py-2.5 flex items-center gap-2.5 hover:text-amber-300" @click="menuOpen = false">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14" />
+                        </svg>
+                        <span>Tentang Hotel</span>
+                    </a>
+                    <a href="#informasi-menginap" class="py-2.5 flex items-center gap-2.5 hover:text-amber-300" @click="menuOpen = false">
+                        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="16" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                        <span>Informasi Menginap</span>
+                    </a>
+
+                    <div class="pt-3 mt-2 border-t border-white/10 grid grid-cols-2 gap-2.5">
+                        <template v-if="authUser">
+                            <a href="/dashboard" class="col-span-2 svara-btn svara-btn-gold justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                                </svg>
+                                <span>Dashboard</span>
+                            </a>
+                        </template>
+                        <template v-else>
+                            <a href="/login" class="svara-btn svara-btn-glass justify-center gap-2">
+                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+                                </svg>
+                                <span>Masuk</span>
+                            </a>
+                            <a href="/register" class="svara-btn svara-btn-gold justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="8.5" cy="7" r="4" />
+                                    <line x1="20" y1="8" x2="20" y2="14" />
+                                    <line x1="23" y1="11" x2="17" y2="11" />
+                                </svg>
+                                <span>Daftar</span>
+                            </a>
+                        </template>
+                    </div>
                 </div>
             </div>
         </header>
@@ -226,12 +347,6 @@ const resetFilters = () => {
 
             <div class="svara-container svara-hero-content">
                 <div class="max-w-2xl">
-                    <div class="svara-hero-badge">
-                        <span>Boutique Sanctuary</span>
-                        <span>&bull;</span>
-                        <span class="tabular-nums">{{ totalAvailableUnits }} Unit Siap Huni</span>
-                    </div>
-
                     <h1 class="font-editorial svara-hero-title">
                         Ketenangan ruang modern dalam kehangatan layanan Svara.
                     </h1>
@@ -355,7 +470,7 @@ const resetFilters = () => {
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-7">
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-800">Akomodasi Pilihan</p>
-                    <h2 class="font-editorial text-4xl sm:text-5xl text-stone-900 mt-0.5">Koleksi Kamar & Suites</h2>
+                    <h2 class="font-editorial text-4xl sm:text-5xl text-stone-900 mt-0.5">Koleksi Kamar &amp; Suites</h2>
                 </div>
                 <p class="text-xs text-stone-500 tabular-nums">Menampilkan {{ filteredSuites.length }} kategori kamar</p>
             </div>
@@ -469,7 +584,6 @@ const resetFilters = () => {
                     </div>
                 </article>
             </div>
-
         </main>
 
         <StayInfo />
@@ -601,15 +715,109 @@ const resetFilters = () => {
             </div>
         </div>
 
-        <!-- 7. FOOTER EDITORIAL -->
-        <footer class="bg-[#181512] text-stone-400 border-t border-stone-800 mt-auto">
-            <div class="svara-container py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-                <div class="flex items-center gap-3">
-                    <span class="font-editorial text-xl text-amber-50">Svara Hotel & Suites</span>
-                    <span class="text-stone-600">&bull;</span>
-                    <span>Hospitality & Reservation System</span>
+        <!-- 7. FOOTER PROFESIONAL MULTI-KOLOM (SAMA DENGAN LANDING PAGE) -->
+        <footer class="bg-[#0f0d0b] text-stone-400 border-t border-white/10 mt-auto">
+            <div class="svara-container py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+                <!-- Kolom 1: Identitas & Kontak Hotel -->
+                <div class="lg:col-span-5 space-y-4">
+                    <a href="/" class="inline-flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-lg bg-amber-200/10 border border-amber-300/45 text-amber-200 font-editorial text-xl flex items-center justify-center overflow-hidden shrink-0">
+                            <img
+                                v-if="!logoError"
+                                :src="logoImg"
+                                alt="Logo Svara Hotel & Suites"
+                                class="w-full h-full object-cover"
+                                @error="logoError = true"
+                            />
+                            <span v-else>S</span>
+                        </span>
+                        <div>
+                            <span class="font-editorial text-2xl text-amber-50 leading-none block">Svara Hotel &amp; Suites</span>
+                            <span class="text-[9px] uppercase tracking-[0.22em] text-amber-300/75 mt-1 block">Sanctuary of Quiet Luxury</span>
+                        </div>
+                    </a>
+
+                    <p class="text-xs sm:text-sm text-stone-400 leading-relaxed max-w-md">
+                        Akomodasi boutique modern yang dirancang untuk ketenangan istirahat dan kemudahan reservasi langsung tanpa perantara.
+                    </p>
+
+                    <div class="pt-1 space-y-2 text-xs text-stone-300">
+                        <div class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11z" />
+                                <circle cx="12" cy="10" r="2.5" />
+                            </svg>
+                            <span>Jl. Raya Dharmawangsa No. 88, Surabaya — Jawa Timur</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 tabular-nums">
+                            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                            <span>(031) 555-0192</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                <polyline points="22,6 12,13 2,6" />
+                            </svg>
+                            <span>concierge@svarahotel.id</span>
+                        </div>
+                    </div>
                 </div>
-                <p class="text-[11px] text-stone-500">&copy; {{ new Date().getFullYear() }} Svara Hotel. Seluruh hak cipta dilindungi.</p>
+
+                <!-- Kolom 2: Navigasi -->
+                <div class="lg:col-span-3 space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">Navigasi</p>
+                    <ul class="space-y-2.5 text-xs sm:text-sm">
+                        <li><a href="/" class="hover:text-amber-200 transition">Beranda</a></li>
+                        <li><a href="/#katalog" class="hover:text-amber-200 transition">Katalog Kamar Pilihan</a></li>
+                        <li><a href="#koleksi-suites" class="hover:text-amber-200 transition">Eksplorasi Semua Suites</a></li>
+                        <li><a href="/#tentang" class="hover:text-amber-200 transition">Tentang Svara Hotel</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 3: Informasi Menginap & Portal -->
+                <div class="lg:col-span-4 space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">Informasi &amp; Portal Tamu</p>
+                    <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between tabular-nums">
+                            <span class="text-stone-400">Waktu Check-In</span>
+                            <span class="font-semibold text-amber-100">14:00 WIB</span>
+                        </div>
+                        <div class="flex items-center justify-between tabular-nums">
+                            <span class="text-stone-400">Waktu Check-Out</span>
+                            <span class="font-semibold text-amber-100">12:00 WIB</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-stone-400">Layanan Resepsionis</span>
+                            <span class="font-semibold text-emerald-300">24 Jam Aktif</span>
+                        </div>
+
+                        <div class="pt-3 border-t border-white/10 flex items-center gap-2.5">
+                            <template v-if="authUser">
+                                <a href="/dashboard" class="w-full svara-btn svara-btn-gold !py-2 !text-xs justify-center">
+                                    Buka Dashboard Akun
+                                </a>
+                            </template>
+                            <template v-else>
+                                <a href="/login" class="flex-1 svara-btn svara-btn-glass !py-2 !px-3 !text-xs justify-center">
+                                    Masuk
+                                </a>
+                                <a href="/register" class="flex-1 svara-btn svara-btn-gold !py-2 !px-3 !text-xs justify-center">
+                                    Daftar Tamu
+                                </a>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris Hak Cipta Bawah -->
+            <div class="border-t border-white/10">
+                <div class="svara-container py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+                    <span>&copy; {{ new Date().getFullYear() }} Svara Hotel &amp; Suites. Seluruh hak cipta dilindungi.</span>
+                    <span>Hospitality &amp; Online Reservation System</span>
+                </div>
             </div>
         </footer>
     </div>
@@ -622,96 +830,39 @@ const resetFilters = () => {
     padding-right: clamp(1.25rem, 4vw, 4.5rem);
 }
 
-/* Navbar */
-.svara-navbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background-color: #0f0d0b;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-.svara-navbar-inner {
-    height: 4.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-.svara-logo-mark {
-    width: 2.25rem;
-    height: 2.25rem;
-    flex-shrink: 0;
-    border-radius: 0.5rem;
-    background-color: #181512;
-    border: 1px solid rgba(180, 83, 9, 0.45);
-    color: #fcd34d;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-}
-.svara-nav-links {
-    display: none;
-}
-@media (min-width: 768px) {
-    .svara-nav-links {
-        display: flex;
-        align-items: center;
-        gap: 2rem;
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: #f5f5f4;
-    }
-}
-.svara-user-pill {
-    display: none;
-}
-@media (min-width: 640px) {
-    .svara-user-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-        padding: 0.375rem 0.75rem;
-        border-radius: 0.5rem;
-        background-color: rgba(255, 255, 255, 0.07);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        font-size: 11px;
-        font-weight: 600;
-        color: #f5f5f4;
-    }
-}
-.svara-dark-btn {
+/* Tombol Pill Konsisten dengan Landing Page */
+.svara-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0.375rem 0.95rem 0.375rem 0.45rem;
+    justify-content: center;
+    padding: 0.65rem 1.3rem;
     border-radius: 9999px;
-    background-color: #c6a15b;
-    border: 1px solid #c6a15b;
-    color: #181512;
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 700;
     white-space: nowrap;
+    border: 1px solid transparent;
     transition: all 0.2s ease;
 }
-.svara-dark-btn:hover {
-    background-color: #d8b673;
-    border-color: #d8b673;
-}
-.svara-dark-btn-icon {
-    width: 1.625rem;
-    height: 1.625rem;
-    flex-shrink: 0;
-    border-radius: 9999px;
-    background-color: rgba(24, 21, 18, 0.14);
-    border: 1px solid rgba(24, 21, 18, 0.25);
+.svara-btn-gold {
+    background: #c6a15b;
     color: #181512;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+}
+.svara-btn-gold:hover {
+    background: #d8b673;
+}
+.svara-btn-glass {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    color: #f5f5f4;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.svara-btn-glass:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(253, 230, 138, 0.5);
+    color: #fde68a;
 }
 
-/* Hero Section */
+/* Hero Section di Belakang Navbar Transparan */
 .svara-hero {
     position: relative;
     background-color: #181512;
@@ -724,7 +875,7 @@ const resetFilters = () => {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.55;
+    opacity: 0.58;
 }
 .svara-hero-overlay {
     position: absolute;
@@ -732,41 +883,26 @@ const resetFilters = () => {
     background: linear-gradient(
         90deg,
         #181512 0%,
-        rgba(24, 21, 18, 0.93) 48%,
-        rgba(24, 21, 18, 0.58) 100%
+        rgba(24, 21, 18, 0.9) 48%,
+        rgba(24, 21, 18, 0.5) 100%
     );
 }
 .svara-hero-content {
     position: relative;
     z-index: 10;
-    padding-top: 4rem;
+    padding-top: 8.25rem;
     padding-bottom: 4.5rem;
 }
 @media (min-width: 1024px) {
     .svara-hero-content {
-        padding-top: 5rem;
+        padding-top: 9.25rem;
         padding-bottom: 5.5rem;
     }
-}
-.svara-hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.875rem;
-    border-radius: 9999px;
-    background-color: rgba(69, 26, 3, 0.85);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    color: #fde68a;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
 }
 .svara-hero-title {
     color: #fffbeb;
     font-size: clamp(2.35rem, 4.4vw, 3.5rem);
     line-height: 1.08;
-    margin-top: 1.25rem;
 }
 .svara-hero-desc {
     margin-top: 1rem;
@@ -940,21 +1076,6 @@ const resetFilters = () => {
 .svara-card-cta:hover {
     background-color: #d8b673;
     border-color: #d8b673;
-}
-
-/* Standards Grid */
-.svara-standards-grid {
-    margin-top: 4rem;
-    padding-top: 3rem;
-    border-top: 1px solid #e7e5e4;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-}
-@media (min-width: 768px) {
-    .svara-standards-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
 }
 
 /* Modal */
