@@ -8,8 +8,20 @@ Aplikasi web manajemen operasional hotel dan reservasi kamar berbasis jadwal men
 
 ## Tautan Repository & Live Deploy
 
-- **Repository GitHub**: `https://github.com/Perdiyanto321/PROYEKAKHIR-ReservasiHotel-Kelompok1`
-- **Live Hosting / Deploy**: `https://proyekakhir-reservasi-hotel-kelompo.vercel.app/`
+- **Repository GitHub**: https://github.com/Perdiyanto321/PROYEKAKHIR-ReservasiHotel-Kelompok1
+- **Live Hosting / Deploy**: https://proyekakhir-reservasi-hotel-kelompo.vercel.app/
+
+---
+
+## Akun Demo (3 Role)
+
+Gunakan akun berikut untuk menguji pembagian hak akses pada aplikasi lokal maupun *live deploy*:
+
+| Role | Email / Username | Password | Ringkasan Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@svara.test` | `password` | Kelola tipe kamar, unit kamar, fasilitas, pengguna & role, reservasi, serta laporan operasional. |
+| **Resepsionis** | `resepsionis@svara.test` | `password` | Verifikasi reservasi, proses *check-in* / *check-out*, pemantauan unit kamar, dan laporan. |
+| **Tamu** | `tamu3@svara.test` | `password` | Jelajahi katalog kamar, buat reservasi mandiri, pantau riwayat inap, dan cetak *invoice*. |
 
 ---
 
@@ -20,7 +32,7 @@ Aplikasi web manajemen operasional hotel dan reservasi kamar berbasis jadwal men
 2. **Verifikasi & Operasional Front Desk (Resepsionis & Admin)**: Staf memverifikasi reservasi masuk (`pending` -> `confirmed`), memproses kedatangan tamu (`checked_in`) yang otomatis mengubah status unit kamar menjadi **Terisi**, serta memproses kepulangan (`checked_out`) yang otomatis mengembalikan status kamar menjadi **Tersedia**.
 3. **Monitoring & Pelaporan (Admin & Resepsionis)**: Staf memantau tingkat okupansi, diagram komposisi status kamar secara interaktif di dashboard, serta mengunduh laporan operasional dan pendapatan.
 
-### Hak Akses & Fitur per Role
+### Detail Fitur per Role
 
 1. **Admin**
    - Dashboard ringkasan operasional (tingkat okupansi, kamar tersedia, jadwal *check-in* hari ini, total pendapatan, dan diagram status kamar interaktif)
